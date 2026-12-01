@@ -1,6 +1,7 @@
 import { Product } from '../models/product.model.js';
 import { ApiError } from '../utils/ApiError.js';
 
+
 // Makes search text safe, so characters like . or * are treated as plain text, not regex patterns
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -82,3 +83,35 @@ export const deleteProduct = async (req, res) => {
     }
     res.status(201).json({ product });
   };
+
+
+
+  export const updateVariant = async (req, res) => {
+  const variantId = new mongoose.Types.ObjectId(req.params.variantId);
+
+  // Turns { price: 100 } into { 'variants.$[v].price': 100 }, which targets one variant
+  const changes = {};
+  for (const [field, value] of Object.entries(req.body)) {
+    changes[`variants.$[v].${field}`] = value;
+  }
+
+  const filter = { _id: req.params.id, isActive: true, 'variants._id': variantId };
+
+  // If the SKU is changing, no OTHER variant in this product may already use it
+  if (req.body.sku) {
+    filter.variants = {
+      $not: { $elemMatch: { sku: req.body.sku, _id: { $ne: variantId } } },
+    };
+  }
+
+  const product = await Product.findOneAndUpdate(
+    filter,
+    { $set: changes },
+    { new: true, runValidators: true, arrayFilters: [{ 'v._id': variantId }] }
+  );
+
+  if (!product) {
+    throw new ApiError(404, 'Product or variant not found, or SKU already used in this product');
+  }
+  res.json({ product });
+};
