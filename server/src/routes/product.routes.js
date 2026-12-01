@@ -1,14 +1,17 @@
 import { Router } from 'express';
-import { createProduct, listProducts } from '../controllers/product.controller.js';
+import { createProduct, listProducts, getProduct, updateProduct, deleteProduct } from '../controllers/product.controller.js';
 import { authenticate, authorize } from '../middleware/auth.middleware.js';
-import { validate } from '../middleware/validate.middleware.js';
-import { createProductSchema } from '../validators/product.validators.js';
+import { validate, validateId } from '../middleware/validate.middleware.js';
+import { createProductSchema,updateProductSchema } from '../validators/product.validators.js';
 
 const router = Router();
 
 router.use(authenticate);
 router.get('/', listProducts);
 router.get('/:id', validateId('id'), getProduct);
-router.post('/', authorize('admin'), validate(createProductSchema), createProduct);
+router.post('/', authorize('admin'), validate
+(createProductSchema), createProduct);
 
+router.patch('/:id', authorize('admin'), validateId('id'), validate(updateProductSchema), updateProduct);
+router.delete('/:id', authorize('admin'), validateId('id'), deleteProduct);
 export default router;

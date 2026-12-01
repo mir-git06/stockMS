@@ -48,3 +48,24 @@ export const getProduct = async (req, res) => {
     if (!product) throw new ApiError(404, 'Product not found');
     res.json({ product });
   };
+
+
+  export const updateProduct = async (req, res) => {
+    const product = await Product.findOneAndUpdate(
+      { _id: req.params.id, isActive: true },
+      { $set: req.body }, // body only contains the validated name
+      { new: true, runValidators: true }
+    );
+    if (!product) throw new ApiError(404, 'Product not found');
+    res.json({ product });
+  };
+
+  // Soft delete: the product is hidden but kept, so past orders still refer to it
+export const deleteProduct = async (req, res) => {
+    const product = await Product.findOneAndUpdate(
+      { _id: req.params.id, isActive: true },
+      { $set: { isActive: false } }
+    );
+    if (!product) throw new ApiError(404, 'Product not found');
+    res.status(204).send();
+  };
