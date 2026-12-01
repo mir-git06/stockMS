@@ -1,6 +1,43 @@
 import { Product } from '../models/product.model.js';
 
+// Makes search text safe, so characters like . or * are treated as plain text, not regex patterns
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 export const createProduct = async (req, res) => {
+  // req.body is already validated and cleaned, so it is safe to save directly
   const product = await Product.create(req.body);
   res.status(201).json({ product });
+};
+
+export const listProducts = async (req, res) => {
+  // Pagination: default page 1, 20 per page, never more than 100 per page
+  const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
+
+  // Only accept plain text, so nobody can send ?search[x]=1 to inject query operators
+  const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+
+  // Removed (inactive) products are never listed
+  const filter = { isActive: true };
+
+  if (search) {
+    const safe = escapeRegex(search);
+    filter.$or = [
+      // Name: contains the text, ignoring upper/lower case
+      { name: { $regex: safe, $options: 'i' } },
+      // SKU: starts with the text. SKUs are stored uppercase, so this can use the SKU index
+      { 'variants.sku': { $regex: `^${safe.toUpperCase()}` } },
+    ];
+  }
+
+  // Fetch one page and the total count at the same time
+  const [products, total] = await Promise.all([
+    Product.find(filter)
+      .sort({ name: 1, _id: 1 }) // _id keeps the order stable between pages
+      .skip((page - 1) * limit)
+      .limit(limit),
+    Product.countDocuments(filter),
+  ]);
+
+  res.json({ products, page, limit, total, totalPages: Math.ceil(total / limit) });
 };

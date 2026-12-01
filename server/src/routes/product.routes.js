@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createProduct } from '../controllers/product.controller.js';
+import { createProduct, listProducts } from '../controllers/product.controller.js';
 import { authenticate, authorize } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 import { createProductSchema } from '../validators/product.validators.js';
@@ -7,6 +7,7 @@ import { createProductSchema } from '../validators/product.validators.js';
 const router = Router();
 
 router.use(authenticate);
+router.get('/', listProducts);
 
 router.post('/', authorize('admin'), validate(createProductSchema), createProduct);
 
