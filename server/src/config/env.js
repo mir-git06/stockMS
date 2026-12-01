@@ -9,4 +9,7 @@ const required = (name) =>{
 export const env = {
     port: Number(process.env.PORT) || 5000,
     mongoUri: required('MONGODB_URI'),
+
+    jwtSecret: required('JWT_SECRET'),
+    jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
 };
