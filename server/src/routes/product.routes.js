@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import { createProduct, listProducts, getProduct, updateProduct, deleteProduct } from '../controllers/product.controller.js';
+import { createProduct, listProducts, getProduct, updateProduct, deleteProduct, addVariant } from '../controllers/product.controller.js';
 import { authenticate, authorize } from '../middleware/auth.middleware.js';
 import { validate, validateId } from '../middleware/validate.middleware.js';
-import { createProductSchema,updateProductSchema } from '../validators/product.validators.js';
+import { createProductSchema,updateProductSchema, addVariantSchema } from '../validators/product.validators.js';
 
 const router = Router();
 
@@ -14,4 +14,8 @@ router.post('/', authorize('admin'), validate
 
 router.patch('/:id', authorize('admin'), validateId('id'), validate(updateProductSchema), updateProduct);
 router.delete('/:id', authorize('admin'), validateId('id'), deleteProduct);
+
+
+router.post('/:id/variants', authorize('admin'), validateId('id'), validate(addVariantSchema), addVariant);
+
 export default router;

@@ -69,3 +69,16 @@ export const deleteProduct = async (req, res) => {
     if (!product) throw new ApiError(404, 'Product not found');
     res.status(204).send();
   };
+
+  export const addVariant = async (req, res) => {
+    const product = await Product.findOneAndUpdate(
+      // the $ne condition makes this fail if the product already has this SKU
+      { _id: req.params.id, isActive: true, 'variants.sku': { $ne: req.body.sku } },
+      { $push: { variants: req.body } },
+      { new: true, runValidators: true }
+    );
+    if (!product) {
+      throw new ApiError(404, 'Product not found, or this SKU already exists in the product');
+    }
+    res.status(201).json({ product });
+  };
