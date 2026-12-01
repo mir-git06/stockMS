@@ -1,4 +1,5 @@
 import { Product } from '../models/product.model.js';
+import { ApiError } from '../utils/ApiError.js';
 
 // Makes search text safe, so characters like . or * are treated as plain text, not regex patterns
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -41,3 +42,9 @@ export const listProducts = async (req, res) => {
 
   res.json({ products, page, limit, total, totalPages: Math.ceil(total / limit) });
 };
+
+export const getProduct = async (req, res) => {
+    const product = await Product.findOne({ _id: req.params.id, isActive: true });
+    if (!product) throw new ApiError(404, 'Product not found');
+    res.json({ product });
+  };
