@@ -35,6 +35,7 @@ export default function AppLayout({ children }) {
   if (user.role === 'admin') {
     // links.push({ href: '/stock', label: 'Stock' });
     links.push({ href: '/dashboard', label: 'Dashboard' });
+    links.push({ href: '/removed', label: 'Removed products' });
   }
 
   return (
