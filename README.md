@@ -16,7 +16,16 @@ Orders use transactions, which MongoDB allows only on a replica set.
      replSetName: rs0
    ```
 2. Restart the MongoDB service.
-3. Run `mongosh "mongodb://127.0.0.1:27017/?directConnection=true"`, then `rs.initiate()`.
+3. Open a terminal (any folder) and run:
+   ```bash
+   mongosh "mongodb://127.0.0.1:27017/?directConnection=true"
+   ```
+   The prompt changes to `test>`. At that prompt, run:
+   ```
+   rs.initiate()
+   ```
+   It prints `ok: 1`. Type `exit` to leave. This is a one-time step.
+   (`mongosh` is the MongoDB Shell. If the command is not found, install it from mongodb.com/try/download/shell.)
 
 ### 2. API (port 5000)
 ```bash
