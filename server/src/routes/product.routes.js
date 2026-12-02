@@ -22,4 +22,6 @@ router.post('/:id/variants', authorize('admin'), validateId('id'), validate(addV
 
 router.patch('/:id/variants/:variantId/stock', authorize('admin'), validateId('id', 'variantId'), validate(addStockSchema), addStock);
 
+router.patch('/:id/variants/:variantId', authorize('admin'), validateId('id', 'variantId'), validate(updateVariantSchema), updateVariant);
+
 export default router;
