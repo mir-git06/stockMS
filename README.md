@@ -53,20 +53,9 @@ Open http://localhost:3000. `CLIENT_URL` in `server/.env` must be exactly `http:
 | Cancel orders | any, any time | own, within 24 hours |
 | Dashboard | all sales + low stock | own sales |
 
-## Features
 
-- **Products:** a product has a name, an optional photo, and one or more **sizes (variants)**. Each size has its own SKU, size and unit, price, stock and low-stock level.
-- **Search:** by name or SKU, paginated, so it stays fast with thousands of products.
-- **Orders:** customer name and phone, one or more sizes with quantities, and how the customer paid (cash, UPI or card).
-- **Dashboard:** low-stock sizes, plus orders and revenue for each of the last 7 days.
 
-## How correctness is handled
 
-- **Stock never goes below zero:** stock is reduced with one conditional update (`stock >= quantity`), so two staff ordering at the same time cannot oversell.
-- **All or nothing:** an order is placed inside a transaction. If any item is short, nothing is saved and no stock changes.
-- **Past orders keep the price charged:** each order stores a copy of the name, SKU, size and price at the time of sale.
-- **Money** is stored as whole paise and shown in rupees.
-- **Security:** bcrypt password hashing, JWT sign-in, role checks on every API request, zod validation, login rate limit (10 per 15 min), helmet, CORS limited to the web app, and photo uploads checked by type, size and file content.
 
 ## Cancellation rules
 
@@ -92,7 +81,15 @@ Open http://localhost:3000. `CLIENT_URL` in `server/.env` must be exactly `http:
 
 I used **Claude Code** for rapid development and planning: breaking down the brief, planning the data model and API, and suggesting code that I reviewed, ran and tested myself.
 
-**Where the AI got it wrong:** it proposed a flat model with one SKU, price and stock per product, and separate products for each size (for example "Shampoo 5ml" and "Shampoo 10ml"). I changed it so a product holds a list of variants, because a store enters the name once and adds sizes under it. It also required at least one variant per product and stored size as free text such as `"5ml"`. I removed the first rule and replaced the text with a numeric size plus a unit from a fixed list.
+**Where the AI got it wrong, and how I fixed it:**
+
+1. **Flat product model.** It proposed one SKU, price and stock per product, with separate products per size ("Shampoo 5ml", "Shampoo 10ml"). I changed it so a product holds a list of variants, because a store enters the name once and adds sizes under it.
+2. **Too strict.** It required at least one variant per product. I removed the rule so a product can be added first and its sizes later.
+3. **Size as free text.** It stored size as a string like `"5ml"`, so "ml", "ML" and "millilitre" could all appear. I replaced it with a numeric size plus a unit from a fixed list.
+4. **Photo missing on edit.** It added photo upload only when creating a product. I noticed there was no way to change a photo, and added a "Replace photo" input to the edit form.
+5. **Payment details missing.** Orders had no record of how the customer paid. I asked for it, and orders now store the payment method (cash, UPI or card).
+6. **Phone field accepted letters.** It only checked the phone number at submit time. I made the field accept digits only as you type.
+7. **Wrong payment default.** It first made an empty "amount paid" box mean "paid in full". I disagreed, since empty should mean empty, and in the end removed that field and kept only the payment method.
 
 ## Left out
 
