@@ -14,6 +14,14 @@ export default function StockPage() {
   const [amounts, setAmounts] = useState({}); // what the admin typed, per size: { variantId: '25' }
   const [reload, setReload] = useState(0); // bump this number to load the list again
 
+
+  const [isAdmin, setIsAdmin] = useState(false);
+// Only admins can add stock
+useEffect(() => {
+    setIsAdmin(JSON.parse(localStorage.getItem('user')).role === 'admin');
+  }, []);
+
+
   useEffect(() => {
     const timer = setTimeout(async () => {
       setLoading(true);
@@ -83,7 +91,7 @@ export default function StockPage() {
               <th>In stock</th>
               <th>Low-stock level</th>
               <th>Status</th>
-              <th>Add stock</th>
+              {isAdmin && <th>Add stock</th>}
             </tr>
           </thead>
           <tbody>
@@ -121,7 +129,7 @@ export default function StockPage() {
               </tr>
             ))}
             {!loading && rows.length === 0 && (
-              <tr><td colSpan={7} className="muted">No sizes found</td></tr>
+              <tr><td colSpan={isAdmin ? 7: 6} className="muted">No sizes found</td></tr>
             )}
           </tbody>
         </table>

@@ -30,9 +30,10 @@ export default function AppLayout({ children }) {
   const links = [
     { href: '/products', label: 'Products' },
     { href: '/orders', label: 'Orders' },
+    { href: '/stock', label: 'Stock' }
   ];
   if (user.role === 'admin') {
-    links.push({ href: '/stock', label: 'Stock' });
+    // links.push({ href: '/stock', label: 'Stock' });
     links.push({ href: '/dashboard', label: 'Dashboard' });
   }
 
