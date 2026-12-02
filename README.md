@@ -2,28 +2,26 @@
 
 A small inventory and order app. Admins manage products, stock and see a dashboard. Staff look up products and place orders.
 
-- **Frontend:** Next.js (App Router, plain JavaScript and CSS), in `client/`
-- **API:** Node.js + Express 5, in `server/`
-- **Database:** MongoDB with Mongoose
+- **Frontend (`client/`):** Next.js 16.4.6 (App Router) with React 19.3, plain JavaScript and CSS, and lucide-react icons
+- **API (`server/`):** Node.js 24 with Express 5, Mongoose 9, zod for validation, jsonwebtoken and bcrypt for sign-in, helmet, cors and express-rate-limit
+- **Database:** MongoDB 7.0 running as a local one-node replica set
 
 # How to run it
 
-You need **Node.js 20.9 or newer** (built on Node 24) and **MongoDB running as a replica set** (see below).
+You need **Node.js 24** and **MongoDB 7.0 running as a one-node replica set** (see below).
 
 ## 1. MongoDB
 
-Orders and cancellations use database transactions so that stock and orders always change together. MongoDB only allows transactions on a replica set. Pick one:
+MongoDB runs as a local one-node replica set named `rs0`. Orders and cancellations use database transactions, and MongoDB only allows transactions on a replica set.
 
-- **MongoDB Atlas:** create a free cluster. Atlas clusters are replica sets already. Copy the connection string and use it as `MONGODB_URI` below.
-- **Local MongoDB as a one-node replica set:**
-  1. In `mongod.cfg` add (use two spaces, not a tab):
-     ```
-     replication:
-       replSetName: rs0
-     ```
-  2. Restart the MongoDB service.
-  3. Connect with `mongosh "mongodb://127.0.0.1:27017/?directConnection=true"` and run `rs.initiate()`.
-  4. Use `MONGODB_URI=mongodb://127.0.0.1:27017/stockms?replicaSet=rs0`.
+1. In `mongod.cfg` add (use two spaces, not a tab):
+   ```
+   replication:
+     replSetName: rs0
+   ```
+2. Restart the MongoDB service.
+3. Connect with `mongosh "mongodb://127.0.0.1:27017/?directConnection=true"` and run `rs.initiate()`.
+4. Use `MONGODB_URI=mongodb://127.0.0.1:27017/stockms?replicaSet=rs0` in `server/.env`.
 
 ## 2. API (port 5000)
 
