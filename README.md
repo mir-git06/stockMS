@@ -10,13 +10,14 @@ Needs Node.js 24 and MongoDB 7.
 
 ### 1. MongoDB replica set
 Orders use transactions, which MongoDB allows only on a replica set.
-1. In `mongod.cfg` add (two spaces, no tabs):
+1. Open the MongoDB config file `mongod.cfg`. On Windows it is usually at `C:\Program Files\MongoDB\Server\7.0\bin\mongod.cfg` (open your editor as Administrator to save it). On Linux it is `/etc/mongod.conf`.
+2. Find the `#replication:` line (or add it at the end of the file) and make it look like this. Remove the `#`, use two spaces (no tabs) before `replSetName`, and keep `replication:` at the very start of the line:
    ```
    replication:
      replSetName: rs0
    ```
-2. Restart the MongoDB service.
-3. Open a terminal (any folder) and run:
+3. Save the file and restart MongoDB. On Windows, run `net stop MongoDB` then `net start MongoDB` in an Administrator terminal (or restart "MongoDB Server" in the Services app).
+4. Open a terminal (any folder) and run:
    ```bash
    mongosh "mongodb://127.0.0.1:27017/?directConnection=true"
    ```
