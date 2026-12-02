@@ -64,3 +64,38 @@ input:focus, select:focus { outline: 2px solid var(--primary); border-color: tra
 .login-wrap { min-height: 100vh; display: grid; place-items: center; }
 .login-card { width: 360px; }
 .login-card .btn { width: 100%; }
+
+.shell { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 220px;
+  background: #111827;
+  color: #fff;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.brand { font-size: 20px; font-weight: 700; padding: 0 10px 20px; }
+
+.nav-link {
+  display: block;
+  padding: 9px 10px;
+  border-radius: 6px;
+  color: #d1d5db;
+  text-decoration: none;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+.nav-link:hover { background: #1f2937; }
+.nav-link.active { background: var(--primary); color: #fff; }
+
+.sidebar-footer { margin-top: auto; padding: 10px; border-top: 1px solid #374151; }
+.user-name { font-size: 14px; font-weight: 500; }
+.user-role { font-size: 12px; color: #9ca3af; text-transform: capitalize; margin-bottom: 8px; }
+.link-btn { background: none; border: 0; color: #9ca3af; cursor: pointer; padding: 0; font-size: 13px; }
+.link-btn:hover { color: #fff; }
+
+.content { flex: 1; padding: 28px; min-width: 0; }
