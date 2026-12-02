@@ -9,6 +9,7 @@ export default function NewOrderPage() {
   const router = useRouter();
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('cash');
 
   const [search, setSearch] = useState('');
   const [results, setResults] = useState([]); // matching sizes shown in the dropdown
@@ -89,6 +90,7 @@ export default function NewOrderPage() {
         body: {
           customerName,
           customerPhone,
+          paymentMethod,
           items: cart.map((line) => ({
             productId: line.productId,
             variantId: line.variantId,
@@ -126,7 +128,8 @@ export default function NewOrderPage() {
             <label>Phone number</label>
             <input
               value={customerPhone}
-              onChange={(e) => setCustomerPhone(e.target.value)}
+              onChange={(e) => setCustomerPhone(e.target.value.replace(/\D/g, ''))}
+              inputMode="numeric"
               placeholder="10 digits"
               maxLength={10}
             />
@@ -214,6 +217,18 @@ export default function NewOrderPage() {
             </tbody>
           </table>
         )}
+
+        <h3 className="section-title">3. Payment</h3>
+        <div className="order-meta pay-meta">
+          <div>
+            <label>Paid via</label>
+            <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
+              <option value="cash">Cash</option>
+              <option value="upi">UPI</option>
+              <option value="card">Card</option>
+            </select>
+          </div>
+        </div>
 
         <div className="total-row">
           <span>Total: <strong>{formatMoney(total)}</strong></span>

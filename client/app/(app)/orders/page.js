@@ -117,6 +117,7 @@ export default function OrdersPage() {
                       <div className="detail-meta">
                         <div>Customer: {order.customerName || '-'}</div>
                         <div>Phone: {order.customerPhone || '-'}</div>
+                        <div>Paid via: {order.paymentMethod ? order.paymentMethod.toUpperCase() : '-'}</div>
                         {order.status === 'cancelled' && (
                           <div>Cancelled on {new Date(order.cancelledAt).toLocaleString('en-IN')}</div>
                         )}

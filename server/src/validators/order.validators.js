@@ -5,6 +5,7 @@ const objectId = z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid id');
 export const createOrderSchema = z.object({
     customerName: z.string().trim().min(1, 'Customer name is required').max(100),
      customerPhone: z.string().trim().regex(/^\d{10}$/, 'Customer phone must be 10 digits'),
+  paymentMethod: z.enum(['cash', 'upi', 'card']),
   items: z
     .array(
       z.object({

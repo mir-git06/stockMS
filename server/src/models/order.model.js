@@ -34,6 +34,8 @@ const orderSchema = new mongoose.Schema(
     },
     // total charged, in paise, calculated by the server
     totalAmount: { type: Number, required: true, min: 0, validate: wholeNumber },
+    // how the customer paid
+    paymentMethod: { type: String, enum: ['cash', 'upi', 'card'], required: true },
     status: { type: String, enum: ['placed', 'cancelled'], default: 'placed' },
     cancelledAt: Date,
     cancelledBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },

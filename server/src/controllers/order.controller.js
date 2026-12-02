@@ -4,7 +4,7 @@ import { Product } from '../models/product.model.js';
 import { ApiError } from '../utils/ApiError.js';
 
 export const createOrder = async (req, res) => {
-  const { customerName, customerPhone, items } = req.body;
+  const { customerName, customerPhone, items, paymentMethod } = req.body;
 
   const session = await mongoose.startSession();
   try {
@@ -49,7 +49,7 @@ export const createOrder = async (req, res) => {
       }
 
       [order] = await Order.create(
-        [{ createdBy: req.user._id, customerName, customerPhone, items: orderItems, totalAmount }],
+        [{ createdBy: req.user._id, customerName, customerPhone, items: orderItems, totalAmount, paymentMethod }],
         { session }
       );
     });

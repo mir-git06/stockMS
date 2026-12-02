@@ -63,7 +63,25 @@ export default function ProductsPage() {
             lowStockLevel: variant.lowStockLevel,
             productName: product.name,
             originalName: product.name,
+            newImage: null, // a new photo chosen in the form (optional)
         });
+    }
+
+    function chooseImage(e) {
+        const file = e.target.files[0];
+        if (!file) return setEditing({ ...editing, newImage: null });
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            setError('Photo must be a JPEG, PNG or WebP image');
+            e.target.value = '';
+            return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+            setError('Photo must be 2 MB or smaller');
+            e.target.value = '';
+            return;
+        }
+        setError('');
+        setEditing({ ...editing, newImage: file });
     }
 
     async function saveEdit(e) {
@@ -87,6 +105,12 @@ export default function ProductsPage() {
                     method: 'PATCH',
                     body: { name: editing.productName },
                 });
+            }
+            // 3. Replace the photo only if a new one was chosen
+            if (editing.newImage) {
+                const form = new FormData();
+                form.append('image', editing.newImage);
+                await api(`/products/${editing.productId}/image`, { method: 'POST', body: form });
             }
             setEditing(null);
             setMessage('Saved');
@@ -144,6 +168,8 @@ export default function ProductsPage() {
                         <strong>Edit {editing.name}</strong>
                         <label>Product name (applies to all sizes of this product)</label>
                         <input {...field('productName')} required />
+                        <label>Replace photo (optional)</label>
+                        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} />
                         <div className="edit-grid">
                             <div>
                                 <label>SKU</label>

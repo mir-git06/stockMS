@@ -521,3 +521,5 @@ select:focus {
   background: #f3f4f6;
   flex-shrink: 0;
 }
+
+.pay-meta { max-width: 420px; }
