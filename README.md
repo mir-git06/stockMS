@@ -65,17 +65,7 @@ Open http://localhost:3000. `CLIENT_URL` in `server/.env` must be exactly `http:
 4. A cancelled order cannot be cancelled again, so stock is never added back twice.
 5. Cancelled orders are kept (status, time, who cancelled) but left out of dashboard counts and revenue.
 
-## Assumptions
 
-- Customers do not log in. Staff enter the customer's name and 10-digit phone.
-- SKUs are unique across all products and stored in capitals. Units come from a fixed list: ml, l, g, kg, piece, pack.
-- Removing a product only hides it. Admins can restore it, and old orders still work.
-- Stock changes only by an order (down), a cancellation (up), or an admin adding stock (up). The edit form does not change stock.
-- Low stock means stock is at or below that size's low-stock level.
-- Dashboard days are calendar days in Asia/Kolkata, including today.
-- Photos are optional JPEG, PNG or WebP files up to 2 MB, saved in `server/uploads/`.
-- An order has at most 50 sizes and at most 10,000 of one size.
-- The login token is kept in localStorage and expires after one day.
 
 ## AI usage
 
@@ -87,10 +77,4 @@ I used **Claude Code** for rapid development and planning: breaking down the bri
 2. **Too strict.** It required at least one variant per product. I removed the rule so a product can be added first and its sizes later.
 3. **Size as free text.** It stored size as a string like `"5ml"`, so "ml", "ML" and "millilitre" could all appear. I replaced it with a numeric size plus a unit from a fixed list.
 4. **Photo missing on edit.** It added photo upload only when creating a product. I noticed there was no way to change a photo, and added a "Replace photo" input to the edit form.
-5. **Payment details missing.** Orders had no record of how the customer paid. I asked for it, and orders now store the payment method (cash, UPI or card).
-6. **Phone field accepted letters.** It only checked the phone number at submit time. I made the field accept digits only as you type.
-7. **Wrong payment default.** It first made an empty "amount paid" box mean "paid in full". I disagreed, since empty should mean empty, and in the end removed that field and kept only the payment method.
 
-## Left out
-
-No automated tests, no deployed link, and photos are stored on local disk rather than cloud storage.
