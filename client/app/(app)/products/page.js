@@ -4,6 +4,9 @@ import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 
+
+import Link from 'next/link';
+
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState('');
@@ -11,7 +14,13 @@ export default function ProductsPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [isAdmin, setIsAdmin] = useState(false);
 
+  
+  // Check the saved user once, to decide whether to show admin buttons
+  useEffect(() => {
+    setIsAdmin(JSON.parse(localStorage.getItem('user')).role === 'admin');
+  }, []);
   // Reload whenever the search text or the page changes
   useEffect(() => {
     // Wait 300ms after the last keystroke, so we don't call the API on every letter
@@ -47,7 +56,7 @@ export default function ProductsPage() {
           <p className="muted">Browse stock, search by name or SKU</p>
         </div>
       </div>
-
+      {isAdmin && <Link href="/products/new" className="btn">Add product</Link>}
       <div className="card">
         <input
           className="search"
@@ -67,7 +76,7 @@ export default function ProductsPage() {
               <th>Product</th>
               <th>SKU</th>
               <th>Size</th>
-              <th>Price</th>
+              <th>Unit Price</th>
               <th>Stock</th>
             </tr>
           </thead>

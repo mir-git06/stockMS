@@ -131,3 +131,17 @@ input:focus, select:focus { outline: 2px solid var(--primary); border-color: tra
   cursor: pointer;
 }
 .btn-light:disabled { opacity: 0.5; cursor: not-allowed; }
+
+
+.page-head .btn { margin-top: 0; text-decoration: none; }
+.section-title { margin: 20px 0 0; font-size: 15px; }
+.size-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr auto;
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 8px;
+}
+.size-row .link-btn { padding-bottom: 10px; }
+.link-btn.danger { color: var(--danger); }
+.card .btn-light { margin-top: 12px; }
