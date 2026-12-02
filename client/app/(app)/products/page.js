@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { api } from '@/lib/api';
+import { api, API_ORIGIN } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 
 import { Pencil, Trash2 } from 'lucide-react';
@@ -16,16 +16,14 @@ export default function ProductsPage() {
     const [totalPages, setTotalPages] = useState(1);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
-    const [isAdmin, setIsAdmin] = useState(false);
+    // Admin buttons are shown only to admins. The layout renders this page only in the browser
+    // after login, so the saved user can be read right when the state is created.
+    const [isAdmin] = useState(() => JSON.parse(localStorage.getItem('user') || '{}').role === 'admin');
     const [reload, setReload] = useState(0);
     const [message, setMessage] = useState('');
     const [editing, setEditing] = useState(null); // the size being edited, or null
 
 
-    // Check the saved user once, to decide whether to show admin buttons
-    useEffect(() => {
-        setIsAdmin(JSON.parse(localStorage.getItem('user')).role === 'admin');
-    }, []);
     // Reload whenever the search text or the page changes
     useEffect(() => {
         // Wait 300ms after the last keystroke, so we don't call the API on every letter
@@ -193,7 +191,19 @@ export default function ProductsPage() {
                     <tbody>
                         {rows.map(({ product, variant, first }) => (
                             <tr key={variant ? variant._id : product._id}>
-                                <td className="strong">{first ? product.name : ''}</td>
+                                <td className="strong">
+                                    {first && (
+                                        <div className="product-name">
+                                            {product.imageUrl ? (
+                                                // eslint-disable-next-line @next/next/no-img-element
+                                                <img className="thumb" src={`${API_ORIGIN}${product.imageUrl}`} alt={product.name} />
+                                            ) : (
+                                                <div className="thumb placeholder" />
+                                            )}
+                                            <span>{product.name}</span>
+                                        </div>
+                                    )}
+                                </td>
                                 {variant ? (
                                     <>
                                         <td>{variant.sku}</td>

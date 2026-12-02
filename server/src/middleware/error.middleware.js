@@ -12,6 +12,12 @@ export const errorHandler = (err, req, res, next) =>{
         const label = field === 'variants.sku' ? 'SKU' : field;
         err = new ApiError(409, `This ${label} is already in use`);
     }
+
+    // Upload problems from multer (for example a file that is too large)
+    if (err.name === 'MulterError') {
+        const message = err.code === 'LIMIT_FILE_SIZE' ? 'Image must be 2 MB or smaller' : 'Invalid upload';
+        err = new ApiError(400, message);
+    }
    
     const statusCode = err.statusCode || 500;
     if(statusCode === 500) console.error(err);

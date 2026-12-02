@@ -15,7 +15,7 @@ const getLowStock = () =>
                 _id: 0,
                 name: 1,
                 sku: '$variants.sku',
-                size: '$variants.size', 
+                size: '$variants.size',
                 unit: '$variants.unit',
                 stock: '$variants.stock',
                 lowStockLevel: '$variants.lowStockLevel',
@@ -24,14 +24,15 @@ const getLowStock = () =>
         { $sort: { stock: 1 } },
     ]);
 
-// 2. Orders and revenue per day for the last 7 days
-const getLast7Days = async () => {
+// 2. Orders and revenue per day for the last 7 days.
+// Pass a user id to count only that user's orders.
+const getLast7Days = async (userId) => {
     const match = { status: 'placed', createdAt: { $gte: new Date(Date.now() - 7 * DAY) } };
     if (userId) match.createdBy = userId;
+
     // Group the placed (not cancelled) orders by day
     const rows = await Order.aggregate([
-        
-        { $match: { status: 'placed', createdAt: { $gte: new Date(Date.now() - 7 * DAY) } } },
+        { $match: match },
         {
             $group: {
                 _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: TIMEZONE } },
@@ -51,15 +52,34 @@ const getLast7Days = async () => {
     return result;
 };
 
+// 3. All-time orders and revenue (cancelled orders are not counted).
+// Pass a user id to count only that user's orders.
+const getAllTime = async (userId) => {
+    const match = { status: 'placed' };
+    if (userId) match.createdBy = userId;
+
+    const [row] = await Order.aggregate([
+        { $match: match },
+        { $group: { _id: null, orders: { $sum: 1 }, revenue: { $sum: '$totalAmount' } } },
+    ]);
+    return { orders: row ? row.orders : 0, revenue: row ? row.revenue : 0 };
+};
+
 export const getDashboard = async (req, res) => {
     // Admin: everything. Low-stock sizes and all sales.
     if (req.user.role === 'admin') {
-        const lowStock = await getLowStock();
-        const last7Days = await getLast7Days();
-        return res.json({ lowStock, last7Days });
+        const [lowStock, last7Days, allTime] = await Promise.all([
+            getLowStock(),
+            getLast7Days(),
+            getAllTime(),
+        ]);
+        return res.json({ lowStock, last7Days, allTime });
     }
 
     // Staff: only their own sales
-    const last7Days = await getLast7Days(req.user._id);
-    res.json({ last7Days });
+    const [last7Days, allTime] = await Promise.all([
+        getLast7Days(req.user._id),
+        getAllTime(req.user._id),
+    ]);
+    res.json({ last7Days, allTime });
 };

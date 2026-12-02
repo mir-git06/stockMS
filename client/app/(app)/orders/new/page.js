@@ -20,10 +20,8 @@ export default function NewOrderPage() {
 
   // While typing, ask the server for matching products (debounced). Nothing is searched for empty text.
   useEffect(() => {
-    if (!search.trim()) {
-      setResults([]);
-      return;
-    }
+    // Nothing to search for (the dropdown is hidden while the box is empty)
+    if (!search.trim()) return;
     const timer = setTimeout(async () => {
       try {
         const data = await api(`/products?limit=8&search=${encodeURIComponent(search.trim())}`);

@@ -3,7 +3,7 @@
 A small inventory and order app. Admins manage products, stock and see a dashboard. Staff look up products and place orders.
 
 - **Frontend (`client/`):** Next.js 16.4.6 (App Router) with React 19.3, plain JavaScript and CSS, and lucide-react icons
-- **API (`server/`):** Node.js 24 with Express 5, Mongoose 9, zod for validation, jsonwebtoken and bcrypt for sign-in, helmet, cors and express-rate-limit
+- **API (`server/`):** Node.js 24 with Express 5, Mongoose 9, zod for validation, jsonwebtoken and bcrypt for sign-in, multer (photo upload), helmet, cors and express-rate-limit
 - **Database:** MongoDB 7.0 running as a local one-node replica set
 
 # How to run it
@@ -58,17 +58,19 @@ These are created by `npm run seed`.
 | See products and stock | yes | yes |
 | Add, edit, remove products and sizes | yes | no |
 | Add stock | yes | no |
+| Add staff accounts | yes | no |
 | See and restore removed products | yes | no |
 | Place orders | yes | yes |
 | See orders | all orders | only their own |
 | Cancel an order | any order, any time | own orders, within 24 hours |
-| Dashboard | yes | no |
+| Dashboard | all sales and low stock | their own sales |
 
 # What the system does
 
 ## Accounts and roles
 
 - Users sign in with an email and password. There are two roles: **admin** and **staff**.
+- Admins add staff accounts on the **Staff** page.
 - The API checks the role on every request. The screens also hide what a role cannot use.
 
 ## Products and stock
@@ -76,6 +78,7 @@ These are created by `npm run seed`.
 - A product has a name and one or more **sizes**. Each size has its own SKU, size and unit (for example `5` `ml`), price, stock and low-stock level.
 - Everyone can browse products and see stock. The list can be searched by product name or SKU and is shown a page at a time.
 - Admins can add products, edit the details of a size, rename a product, add a size, and remove a product.
+- A product can have a photo (optional). It is chosen when the product is created, and shown next to the name in the product list.
 - Removed products are hidden from every list. Admins can see them on the **Removed products** page and restore them.
 - Admins add new deliveries on the **Stock** page. Staff can view that page but cannot add stock.
 
@@ -89,10 +92,11 @@ These are created by `npm run seed`.
 - Staff see only their own orders. Admins see all orders.
 - Orders can be cancelled under the rules in "Cancellation rules" below.
 
-## Dashboard (admin)
+## Dashboard
 
-- Sizes whose stock is at or below their low-stock level.
-- The number of orders and the revenue for each of the last 7 days. Cancelled orders are not counted.
+- **Admin:** all orders and revenue, plus the sizes whose stock is at or below their low-stock level.
+- **Staff:** the same numbers, counting only their own orders. They do not see the low-stock list.
+- Orders and revenue for each of the last 7 days, and the all-time orders and revenue. Cancelled orders are not counted.
 
 ## API protections
 
@@ -115,6 +119,7 @@ These are created by `npm run seed`.
 - **The dashboard days** are calendar days in the Asia/Kolkata timezone, including today.
 - **Search** matches the product name (anywhere in the name, ignoring capitals) or the start of a SKU.
 - **The login token** is kept in the browser's localStorage and expires after one day.
+- **Product photos** are JPEG, PNG or WebP files of up to 2 MB. They are saved in `server/uploads/` and are optional.
 - **An order** can have at most 50 different sizes and at most 10,000 of one size.
 
 # AI usage

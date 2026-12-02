@@ -14,6 +14,7 @@ export default function NewProductPage() {
   const [sizes, setSizes] = useState([{ ...emptySize }]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [image, setImage] = useState(null); // the optional product photo
 
   // Change one field of one size row
   function updateSize(index, field, value) {
@@ -24,12 +25,32 @@ export default function NewProductPage() {
     setSizes(sizes.filter((_, i) => i !== index));
   }
 
+  // The photo is optional. Type and size are checked here for a quick message (the server checks again).
+  function handleImageChange(e) {
+    const file = e.target.files[0];
+    setError('');
+    setImage(null);
+    if (!file) return;
+
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setError('Photo must be a JPEG, PNG or WebP image');
+      e.target.value = ''; // clear the chosen file
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setError('Photo must be 2 MB or smaller');
+      e.target.value = '';
+      return;
+    }
+    setImage(file);
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
     setSaving(true);
     try {
-      await api('/products', {
+      const data = await api('/products', {
         method: 'POST',
         body: {
           name,
@@ -43,6 +64,19 @@ export default function NewProductPage() {
           })),
         },
       });
+
+      // The photo is optional: upload it only if one was chosen, now that the product exists
+      if (image) {
+        const form = new FormData();
+        form.append('image', image);
+        try {
+          await api(`/products/${data.product._id}/image`, { method: 'POST', body: form });
+        } catch (err) {
+          // The product is already saved. Do not stay on this form, saving again would create a duplicate.
+          alert(`The product was saved, but the photo could not be uploaded: ${err.message}`);
+        }
+      }
+
       router.push('/products');
     } catch (err) {
       setError(err.message);
@@ -65,6 +99,9 @@ export default function NewProductPage() {
 
         <label>Product name</label>
         <input value={name} onChange={(e) => setName(e.target.value)} required />
+
+        <label>Photo (optional: JPEG, PNG or WebP, up to 2 MB)</label>
+        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} />
 
         <h3 className="section-title">Sizes</h3>
         {sizes.map((size, i) => (

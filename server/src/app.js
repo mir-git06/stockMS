@@ -12,6 +12,7 @@ import orderRoutes from './routes/order.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
 
 import userRoutes from './routes/user.routes.js';
+import { UPLOAD_DIR } from './middleware/upload.middleware.js';
 
 export const app = express();
 app.use(helmet());
@@ -28,5 +29,15 @@ app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/users', userRoutes);
+
+// Product photos. helmet blocks other sites from loading our files by default,
+// so images are explicitly allowed to be shown by the web app on another port.
+app.use(
+    '/uploads',
+    express.static(UPLOAD_DIR, {
+        setHeaders: (res) => res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin'),
+    })
+);
+
 app.use(notFound);
 app.use(errorHandler);

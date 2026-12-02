@@ -15,11 +15,9 @@ export default function StockPage() {
     const [reload, setReload] = useState(0); // bump this number to load the list again
 
 
-    const [isAdmin, setIsAdmin] = useState(false);
-    // Only admins can add stock
-    useEffect(() => {
-        setIsAdmin(JSON.parse(localStorage.getItem('user')).role === 'admin');
-    }, []);
+    // Only admins can add stock. The layout renders this page only in the browser after login,
+    // so the saved user can be read right when the state is created.
+    const [isAdmin] = useState(() => JSON.parse(localStorage.getItem('user') || '{}').role === 'admin');
 
 
     useEffect(() => {

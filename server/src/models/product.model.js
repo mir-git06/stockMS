@@ -20,6 +20,8 @@ const productSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     variants: { type: [variantSchema], default: [] },
+    // Path of the product photo, for example /uploads/<random>.jpg (optional)
+    imageUrl: { type: String },
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true }

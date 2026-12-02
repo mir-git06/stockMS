@@ -16,6 +16,8 @@ export default function AppLayout({ children }) {
       router.replace('/login');
       return;
     }
+    // localStorage exists only in the browser, so the saved user is read here, after the first render
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setUser(JSON.parse(saved));
   }, [router]);
 

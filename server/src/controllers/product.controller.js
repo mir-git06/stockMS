@@ -1,5 +1,8 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { Product } from '../models/product.model.js';
 import { ApiError } from '../utils/ApiError.js';
+import { UPLOAD_DIR } from '../middleware/upload.middleware.js';
 import mongoose from 'mongoose';
 
 
@@ -143,4 +146,30 @@ export const restoreProduct = async (req, res) => {
   );
   if (!product) throw new ApiError(404, 'Removed product not found');
   res.json({ product });
+};
+
+// Saves the uploaded photo of a product (admin). Uploading again replaces the old photo.
+export const setProductImage = async (req, res) => {
+  if (!req.file) throw new ApiError(400, 'Choose an image to upload');
+
+  const imageUrl = `/uploads/${req.file.filename}`;
+
+  // Without { new: true } this returns the product as it was BEFORE the update,
+  // which tells us the old photo to remove
+  const product = await Product.findOneAndUpdate(
+    { _id: req.params.id, isActive: true },
+    { $set: { imageUrl } }
+  );
+
+  if (!product) {
+    await fs.promises.unlink(req.file.path).catch(() => {}); // remove the unused upload
+    throw new ApiError(404, 'Product not found');
+  }
+
+  // Remove the previous photo file, if there was one (basename keeps it inside the uploads folder)
+  if (product.imageUrl) {
+    await fs.promises.unlink(path.join(UPLOAD_DIR, path.basename(product.imageUrl))).catch(() => {});
+  }
+
+  res.json({ imageUrl });
 };

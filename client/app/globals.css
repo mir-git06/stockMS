@@ -365,6 +365,12 @@ select:focus {
 .card+.card {
   margin-top: 16px;
 }
+.stats .card+.card { margin-top: 0; }
+
+/* The summary cards sit side by side, so they must not get the stacking margin */
+.stats .card+.card {
+  margin-top: 0;
+}
 
 .qty {
   width: 80px;
@@ -468,7 +474,7 @@ select:focus {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 16px;
   margin-bottom: 16px;
 }
@@ -505,3 +511,13 @@ select:focus {
 }
 .icon-btn:hover { background: #f3f4f6; color: var(--text); }
 .icon-btn.danger:hover { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+.product-name { display: flex; align-items: center; gap: 10px; }
+.thumb {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #f3f4f6;
+  flex-shrink: 0;
+}
