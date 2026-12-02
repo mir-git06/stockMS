@@ -7,6 +7,7 @@ import { createProductSchema,updateProductSchema, addVariantSchema } from '../va
 const router = Router();
 
 router.use(authenticate);
+
 router.get('/', listProducts);
 router.get('/:id', validateId('id'), getProduct);
 router.post('/', authorize('admin'), validate
