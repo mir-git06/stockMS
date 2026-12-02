@@ -89,3 +89,49 @@ export const listOrders = async (req, res) => {
     if (!order) throw new ApiError(404, 'Order not found');
     res.json({ order });
   };
+
+
+  const CANCEL_WINDOW_MS = 24 * 60 * 60 * 1000; // staff can cancel within 24 hours
+
+
+  export const cancelOrder = async (req, res) => {
+    const session = await mongoose.startSession();
+    try {
+      let order;
+  
+      await session.withTransaction(async () => {
+        // Staff may only cancel their own orders
+        const filter = { _id: req.params.id, status: 'placed' };
+        if (req.user.role !== 'admin') filter.createdBy = req.user._id;
+  
+        // Mark it cancelled only if it is still 'placed'. Doing this first means
+        // a second cancel attempt matches nothing, so stock is never restored twice.
+        order = await Order.findOneAndUpdate(
+          filter,
+          { $set: { status: 'cancelled', cancelledAt: new Date(), cancelledBy: req.user._id } },
+          { new: true, session }
+        );
+  
+        if (!order) throw new ApiError(404, 'Order not found or already cancelled');
+  
+        // Staff have a 24-hour window. Throwing rolls the status change back.
+        const age = Date.now() - order.createdAt.getTime();
+        if (req.user.role !== 'admin' && age > CANCEL_WINDOW_MS) {
+          throw new ApiError(403, 'Staff can only cancel orders within 24 hours');
+        }
+  
+        // Put the stock back on each variant that was sold
+        for (const item of order.items) {
+          await Product.updateOne(
+            { _id: item.product, 'variants._id': item.variantId },
+            { $inc: { 'variants.$.stock': item.quantity } },
+            { session }
+          );
+        }
+      });
+  
+      res.json({ order });
+    } finally {
+      await session.endSession();
+    }
+  };

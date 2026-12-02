@@ -7,3 +7,12 @@
 2. The AI also made the model stricter than needed: it required every product to have at least one variant, so a product could not be saved without a price and size.
 
    I removed that rule, because in practice someone may add a product today and enter its sizes and prices later. A product can now exist with no variants. Only variants can be ordered, so a product without any is simply not available to order yet.
+
+# Cancellation rules
+
+1. **Staff can cancel only their own orders, and only within 24 hours of placing them.** This lets staff fix a mistake without being able to change older sales.
+2. **Admins can cancel any order, at any time.**
+3. **Cancelling puts the stock back** on the same sizes (variants) that were sold. The stock update and the status change happen together in one transaction, so both succeed or neither does.
+4. **An order that is already cancelled cannot be cancelled again.** This is a safeguard, so the same stock is never added back twice.
+5. **Cancelled orders are not deleted.** They stay in the database with the status "cancelled", the time, and who cancelled them, so there is a history.
+6. **Cancelled orders are left out of the dashboard's order count and revenue**, so those figures show real sales only.
