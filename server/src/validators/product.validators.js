@@ -1,10 +1,12 @@
 import { z } from 'zod';
+import { UNITS } from '../constants/units.js';
 
 const nameField = z.string().trim().min(1, 'Name is required').max(200);
 
 const variantBase = z.object({
   sku: z.string().trim().toUpperCase().min(1, 'SKU is required').max(50),
-  unit: z.string().trim().min(1, 'Unit is required').max(30),
+  size: z.number().positive('Size must be more than 0'),
+  unit: z.enum(UNITS, { message: `Unit must be one of: ${UNITS.join(', ')}` }),
   price: z.number().int().min(0),
   stock: z.number().int().min(0),
   lowStockLevel: z.number().int().min(0),

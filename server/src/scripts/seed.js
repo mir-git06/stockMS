@@ -12,25 +12,34 @@ const users = [
 ];
 
 const products = [
-    {
-      name: 'Sunsilk Shampoo',
-      variants: [
-        { sku: 'SUNSILK-5ML', unit: '5ml', price: 500, stock: 200, lowStockLevel: 20 },
-        { sku: 'SUNSILK-180ML', unit: '180ml', price: 18000, stock: 8, lowStockLevel: 10 },
-      ],
-    },
-    {
-      name: 'Blue Pen',
-      variants: [{ sku: 'PEN-BLUE', unit: '1 piece', price: 1000, stock: 150, lowStockLevel: 25 }],
-    },
-    {
-      name: 'Notebook',
-      variants: [
-        { sku: 'NB-100', unit: '100 pages', price: 4000, stock: 60, lowStockLevel: 10 },
-        { sku: 'NB-200', unit: '200 pages', price: 7000, stock: 5, lowStockLevel: 10 },
-      ],
-    },
-  ];
+  {
+    name: 'Sunsilk Shampoo',
+    variants: [
+      { sku: 'SUNSILK-5ML', size: 5, unit: 'ml', price: 500, stock: 200, lowStockLevel: 20 },
+      { sku: 'SUNSILK-180ML', size: 180, unit: 'ml', price: 18000, stock: 8, lowStockLevel: 10 },
+    ],
+  },
+  {
+    name: 'Blue Pen',
+    variants: [
+      { sku: 'PEN-BLUE', size: 1, unit: 'piece', price: 1000, stock: 150, lowStockLevel: 25 },
+    ],
+  },
+  {
+    name: 'Notebook',
+    variants: [
+      { sku: 'NB-100', size: 1, unit: 'piece', price: 4000, stock: 60, lowStockLevel: 10 },
+      { sku: 'NB-200', size: 1, unit: 'piece', price: 7000, stock: 5, lowStockLevel: 10 },
+    ],
+  },
+  {
+    name: 'Basmati Rice',
+    variants: [
+      { sku: 'RICE-1KG', size: 1, unit: 'kg', price: 9000, stock: 80, lowStockLevel: 15 },
+      { sku: 'RICE-5KG', size: 5, unit: 'kg', price: 42000, stock: 12, lowStockLevel: 10 },
+    ],
+  },
+];
 
 const seed = async() =>{
     try{

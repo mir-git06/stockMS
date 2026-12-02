@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { UNITS } from '../constants/units.js';
 
 const wholeNumber = {
   validator: Number.isInteger,
@@ -7,7 +8,8 @@ const wholeNumber = {
 
 const variantSchema = new mongoose.Schema({
   sku: { type: String, required: true, uppercase: true, trim: true },
-  unit: { type: String, required: true, trim: true },
+  size: { type: Number, required: true, min: 0 },
+  unit: { type: String, required: true, enum: UNITS },
   // price is stored in paise (integer) to avoid decimal rounding errors
   price: { type: Number, required: true, min: 0, validate: wholeNumber },
   stock: { type: Number, required: true, min: 0, default: 0, validate: wholeNumber },
