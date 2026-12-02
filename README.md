@@ -14,7 +14,7 @@ You need **Node.js 20.9 or newer** (built on Node 24) and **MongoDB running as a
 
 Orders and cancellations use database transactions so that stock and orders always change together. MongoDB only allows transactions on a replica set. Pick one:
 
-- **MongoDB Atlas (easiest):** create a free cluster. Atlas clusters are replica sets already. Copy the connection string and use it as `MONGODB_URI` below.
+- **MongoDB Atlas:** create a free cluster. Atlas clusters are replica sets already. Copy the connection string and use it as `MONGODB_URI` below.
 - **Local MongoDB as a one-node replica set:**
   1. In `mongod.cfg` add (use two spaces, not a tab):
      ```
@@ -60,10 +60,77 @@ These are created by `npm run seed`.
 | See products and stock | yes | yes |
 | Add, edit, remove products and sizes | yes | no |
 | Add stock | yes | no |
+| See and restore removed products | yes | no |
 | Place orders | yes | yes |
 | See orders | all orders | only their own |
 | Cancel an order | any order, any time | own orders, within 24 hours |
 | Dashboard | yes | no |
+
+# What the system does
+
+## Accounts and roles
+
+- Users sign in with an email and password. There are two roles: **admin** and **staff**.
+- The API checks the role on every request. The screens also hide what a role cannot use.
+
+## Products and stock
+
+- A product has a name and one or more **sizes**. Each size has its own SKU, size and unit (for example `5` `ml`), price, stock and low-stock level.
+- Everyone can browse products and see stock. The list can be searched by product name or SKU and is shown a page at a time.
+- Admins can add products, edit the details of a size, rename a product, add a size, and remove a product.
+- Removed products are hidden from every list. Admins can see them on the **Removed products** page and restore them.
+- Admins add new deliveries on the **Stock** page. Staff can view that page but cannot add stock.
+
+## Orders
+
+- Staff and admins place orders. Each order has a customer name, a customer phone number, and one or more sizes with quantities.
+- Products are found with a search box that shows matching sizes as you type. The quantity cannot go above the stock.
+- Placing an order lowers the stock. If any item in the order is short of stock, the whole order is rejected and no stock changes.
+- Each order keeps the product name, SKU, size and price from the moment it was placed, so later price changes or renames do not change old orders.
+- The orders list shows the order id, date, who placed it, status and total. Selecting a row shows the items and the customer.
+- Staff see only their own orders. Admins see all orders.
+- Orders can be cancelled under the rules in "Cancellation rules" below.
+
+## Dashboard (admin)
+
+- Sizes whose stock is at or below their low-stock level.
+- The number of orders and the revenue for each of the last 7 days. Cancelled orders are not counted.
+
+## API protections
+
+- Passwords are stored hashed (bcrypt). Sign-in returns a JWT.
+- Request bodies are validated (zod), and ids in URLs are checked.
+- Login attempts are limited to 10 per 15 minutes per IP address.
+- helmet sets security headers, and CORS allows only the web app's address.
+
+# Assumptions
+
+- **Customers do not log in.** Only staff and admins have accounts. Staff place orders on behalf of a customer.
+- **Customer phone numbers have 10 digits.**
+- **SKUs are unique across all products** and are stored in capitals.
+- **Units come from a fixed list:** ml, l, g, kg, piece, pack.
+- **Money is stored as whole paise** and shown in rupees.
+- **A product with no sizes can exist,** but it cannot be ordered until a size is added.
+- **Stock changes only through an order (down), a cancellation (up), or an admin adding stock (up).** The edit form does not change stock.
+- **Low stock means** stock is at or below that size's own low-stock level.
+- **Removing a product hides it.** Its SKU stays reserved and old orders keep working.
+- **The dashboard days** are calendar days in the Asia/Kolkata timezone, including today.
+- **Search** matches the product name (anywhere in the name, ignoring capitals) or the start of a SKU.
+- **The login token** is kept in the browser's localStorage and expires after one day.
+- **An order** can have at most 50 different sizes and at most 10,000 of one size.
+
+# AI usage
+
+**Tool:** Claude Code (Anthropic), inside VS Code, for the whole project.
+
+**What I used it for:**
+- Reading the brief and listing questions to ask the company.
+- Planning the data model, the API, and the order of work.
+- Explaining concepts (transactions, replica sets, JWT, validation) so I could decide and explain my choices.
+- Suggesting code in small steps. I typed it, ran it and tested it myself, and the AI checked my files for typos and missing imports.
+- Drafting parts of this README. I checked it against the app.
+
+**What I decided myself:** the product-with-sizes design, the cancellation rules, customer name and phone being required, the units list, and the separate Stock and Removed products pages.
 
 # Where the AI got it wrong, and how I fixed it
 
@@ -77,7 +144,7 @@ These are created by `npm run seed`.
 
 3. The AI stored the size as free text in a single field, such as `"5ml"`. Nothing stopped the same unit being typed as "ml", "ML" or "millilitre", and the number could not be filtered or sorted.
 
-   I suggested a master list of units. I kept it simple: a fixed list of allowed units in one shared file (ml, l, g, kg, piece, pack), checked by the API, and shown as a dropdown in the form. Each variant now stores a numeric `size` and a `unit` from that list, for example `5` and `ml`. I did not build a separate Units collection with its own screens, because the brief does not need it. That would be a next step.
+   I suggested a master list of units. I kept it simple: a fixed list of allowed units in one shared file (ml, l, g, kg, piece, pack), checked by the API, and shown as a dropdown in the form. Each variant now stores a numeric `size` and a `unit` from that list, for example `5` and `ml`. I did not build a separate Units collection with its own screens, because the brief does not need it.
 
 # Cancellation rules
 
