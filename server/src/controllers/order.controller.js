@@ -60,3 +60,32 @@ export const createOrder = async (req, res) => {
     await session.endSession();
   }
 };
+
+
+export const listOrders = async (req, res) => {
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
+  
+    // Admin sees every order. Staff see only the ones they created.
+    const filter = req.user.role === 'admin' ? {} : { createdBy: req.user._id };
+  
+    const [orders, total] = await Promise.all([
+      Order.find(filter)
+        .sort({ createdAt: -1, _id: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .populate('createdBy', 'name email'),
+      Order.countDocuments(filter),
+    ]);
+  
+    res.json({ orders, page, limit, total, totalPages: Math.ceil(total / limit) });
+  };
+  
+  export const getOrder = async (req, res) => {
+    const filter = { _id: req.params.id };
+    if (req.user.role !== 'admin') filter.createdBy = req.user._id;
+  
+    const order = await Order.findOne(filter).populate('createdBy', 'name email');
+    if (!order) throw new ApiError(404, 'Order not found');
+    res.json({ order });
+  };
