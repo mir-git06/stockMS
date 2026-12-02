@@ -12,4 +12,6 @@ export const env = {
 
     jwtSecret: required('JWT_SECRET'),
     jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
+
+    clientUrl: process.env.CLIENT_URL || 'http://localhost:3000',
 };
