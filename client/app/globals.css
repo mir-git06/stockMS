@@ -145,3 +145,16 @@ input:focus, select:focus { outline: 2px solid var(--primary); border-color: tra
 .size-row .link-btn { padding-bottom: 10px; }
 .link-btn.danger { color: var(--danger); }
 .card .btn-light { margin-top: 12px; }
+
+.success {
+  background: #f0fdf4;
+  color: var(--success);
+  border: 1px solid #bbf7d0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.add-stock { display: flex; gap: 6px; }
+.add-stock input { width: 80px; }
+.add-stock .btn-light { margin-top: 0; }

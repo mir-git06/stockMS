@@ -31,7 +31,10 @@ export default function AppLayout({ children }) {
     { href: '/products', label: 'Products' },
     { href: '/orders', label: 'Orders' },
   ];
-  if (user.role === 'admin') links.push({ href: '/dashboard', label: 'Dashboard' });
+  if (user.role === 'admin') {
+    links.push({ href: '/stock', label: 'Stock' });
+    links.push({ href: '/dashboard', label: 'Dashboard' });
+  }
 
   return (
     <div className="shell">
