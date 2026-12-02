@@ -23,8 +23,8 @@ const orderItemSchema = new mongoose.Schema(
 const orderSchema = new mongoose.Schema(
   {
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    customerName: { type: String, trim: true },
-    customerPhone: { type: String, trim: true },
+    customerName: { type: String, required: true, trim: true },
+    customerPhone: { type: String, required: true, trim: true },
     items: {
       type: [orderItemSchema],
       validate: {
