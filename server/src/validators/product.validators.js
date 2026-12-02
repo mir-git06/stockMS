@@ -41,3 +41,8 @@ export const updateVariantSchema = variantBase
     message: 'At least one field is required',
   });
 
+  
+// Stock can only be added here (1 or more). Orders are what reduce stock.
+export const addStockSchema = z.object({
+  quantity: z.number().int().min(1, 'Quantity must be at least 1').max(1000000),
+});

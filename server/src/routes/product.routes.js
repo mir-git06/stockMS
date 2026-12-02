@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import { createProduct, listProducts, getProduct, updateProduct, deleteProduct, addVariant, addStock } from '../controllers/product.controller.js';
+import { createProduct, listProducts, getProduct, updateProduct, deleteProduct, addVariant, addStock, updateVariant } from '../controllers/product.controller.js';
 import { authenticate, authorize } from '../middleware/auth.middleware.js';
 import { validate, validateId } from '../middleware/validate.middleware.js';
-import { createProductSchema,updateProductSchema, addVariantSchema, addStockSchema } from '../validators/product.validators.js';
+import { createProductSchema,updateProductSchema, addVariantSchema, addStockSchema,updateVariantSchema } from '../validators/product.validators.js';
 
 const router = Router();
 
