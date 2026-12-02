@@ -178,3 +178,44 @@ input:focus, select:focus { outline: 2px solid var(--primary); border-color: tra
   cursor: pointer;
 }
 .btn-danger:hover { background: #fef2f2; }
+
+.card + .card { margin-top: 16px; }
+.qty { width: 80px; }
+.order-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+.total-row { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-size: 16px; }
+.total-row .btn { margin-top: 0; }
+
+.combo { position: relative; margin-bottom: 14px; max-width: 560px; }
+.combo-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-top: 4px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  max-height: 320px;
+  overflow-y: auto;
+}
+.combo-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+}
+.combo-item:hover:not(:disabled) { background: #f3f4f6; }
+.combo-item:disabled { opacity: 0.5; cursor: not-allowed; }
+.combo-empty { padding: 10px 12px; color: var(--muted); font-size: 14px; }
+
+.qty.invalid { border-color: var(--danger); }
+.field-error { color: var(--danger); font-size: 12px; margin-top: 4px; }
