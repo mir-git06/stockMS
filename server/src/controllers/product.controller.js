@@ -20,8 +20,12 @@ export const listProducts = async (req, res) => {
   // Only accept plain text, so nobody can send ?search[x]=1 to inject query operators
   const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
 
-  // Removed (inactive) products are never listed
-  const filter = { isActive: true };
+    // Normally only active products are listed. Admins can ask for the removed ones instead.
+    const showRemoved = req.query.removed === 'true';
+    if (showRemoved && req.user.role !== 'admin') {
+      throw new ApiError(403, 'Only admins can see removed products');
+    }
+    const filter = { isActive: !showRemoved };
 
   if (search) {
     const safe = escapeRegex(search);
@@ -127,5 +131,16 @@ export const addStock = async (req, res) => {
     { new: true }
   );
   if (!product) throw new ApiError(404, 'Product or size not found');
+  res.json({ product });
+};
+
+export const restoreProduct = async (req, res) => {
+  // Only matches a product that is currently removed
+  const product = await Product.findOneAndUpdate(
+    { _id: req.params.id, isActive: false },
+    { $set: { isActive: true } },
+    { new: true }
+  );
+  if (!product) throw new ApiError(404, 'Removed product not found');
   res.json({ product });
 };

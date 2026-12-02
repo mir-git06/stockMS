@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createProduct, listProducts, getProduct, updateProduct, deleteProduct, addVariant, addStock, updateVariant } from '../controllers/product.controller.js';
+import { createProduct, listProducts, getProduct, updateProduct, deleteProduct, addVariant, addStock, updateVariant, restoreProduct } from '../controllers/product.controller.js';
 import { authenticate, authorize } from '../middleware/auth.middleware.js';
 import { validate, validateId } from '../middleware/validate.middleware.js';
 import { createProductSchema,updateProductSchema, addVariantSchema, addStockSchema,updateVariantSchema } from '../validators/product.validators.js';
@@ -23,5 +23,7 @@ router.post('/:id/variants', authorize('admin'), validateId('id'), validate(addV
 router.patch('/:id/variants/:variantId/stock', authorize('admin'), validateId('id', 'variantId'), validate(addStockSchema), addStock);
 
 router.patch('/:id/variants/:variantId', authorize('admin'), validateId('id', 'variantId'), validate(updateVariantSchema), updateVariant);
+
+router.patch('/:id/restore', authorize('admin'), validateId('id'), restoreProduct);
 
 export default router;
