@@ -55,7 +55,7 @@ export default function AppLayout({ children }) {
         <div className="sidebar-footer">
           <div className="user-name">{user.name}</div>
           <div className="user-role">{user.role}</div>
-          <button className="link-btn" onClick={logout}>Log out</button>
+          <button className="logout-btn" onClick={logout}>Log out</button>
         </div>
       </aside>
 

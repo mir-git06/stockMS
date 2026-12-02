@@ -219,3 +219,16 @@ input:focus, select:focus { outline: 2px solid var(--primary); border-color: tra
 
 .qty.invalid { border-color: var(--danger); }
 .field-error { color: var(--danger); font-size: 12px; margin-top: 4px; }
+
+
+.logout-btn {
+  width: 100%;
+  padding: 8px;
+  background: transparent;
+  color: #e5e7eb;
+  border: 1px solid #4b5563;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.logout-btn:hover { background: #1f2937; color: #fff; }
