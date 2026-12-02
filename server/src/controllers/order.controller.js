@@ -41,7 +41,7 @@ export const createOrder = async (req, res) => {
           variantId: variant._id,
           name: product.name,
           sku: variant.sku,
-          unit: variant.unit,
+          unit: `${variant.size} ${variant.unit}`,
           unitPrice: variant.price, // snapshot of the price charged
           quantity,
         });

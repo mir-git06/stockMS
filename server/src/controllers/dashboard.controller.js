@@ -15,6 +15,7 @@ const getLowStock = () =>
                 _id: 0,
                 name: 1,
                 sku: '$variants.sku',
+                size: '$variants.size', 
                 unit: '$variants.unit',
                 stock: '$variants.stock',
                 lowStockLevel: '$variants.lowStockLevel',
