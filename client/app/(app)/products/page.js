@@ -4,9 +4,11 @@ import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 
+import { Pencil, Trash2 } from 'lucide-react';
+
 
 import Link from 'next/link';
-
+const UNITS = ['ml', 'l', 'g', 'kg', 'piece', 'pack'];
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState('');
@@ -15,6 +17,9 @@ export default function ProductsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
+  const [reload, setReload] = useState(0);
+  const [message, setMessage] = useState('');
+  const [editing, setEditing] = useState(null); // the size being edited, or null
 
   
   // Check the saved user once, to decide whether to show admin buttons
@@ -39,7 +44,71 @@ export default function ProductsPage() {
     }, 300);
 
     return () => clearTimeout(timer); // cancel the previous timer if the user keeps typing
-  }, [search, page]);
+  }, [search, page, reload]);
+    // Shortcut: gives an input its value and its change handler for one field of the edit form
+    const field = (name) => ({
+        value: editing[name],
+        onChange: (e) => setEditing({ ...editing, [name]: e.target.value }),
+      });
+    
+      function startEdit(product, variant) {
+        setError('');
+        setMessage('');
+        setEditing({
+          productId: product._id,
+          variantId: variant._id,
+          name: `${product.name} (${variant.sku})`,
+          sku: variant.sku,
+          size: variant.size,
+          unit: variant.unit,
+          price: variant.price / 100, // paise -> rupees for the form
+          lowStockLevel: variant.lowStockLevel,
+          productName: product.name,
+          originalName: product.name,
+        });
+      }
+    
+      async function saveEdit(e) {
+        e.preventDefault();
+        setError('');
+        try {
+          // 1. Save the size details
+          await api(`/products/${editing.productId}/variants/${editing.variantId}`, {
+            method: 'PATCH',
+            body: {
+              sku: editing.sku,
+              size: Number(editing.size),
+              unit: editing.unit,
+              price: Math.round(Number(editing.price) * 100),
+              lowStockLevel: Number(editing.lowStockLevel),
+            },
+          });
+          // 2. Rename the product only if the name was changed
+          if (editing.productName.trim() !== editing.originalName) {
+            await api(`/products/${editing.productId}`, {
+              method: 'PATCH',
+              body: { name: editing.productName },
+            });
+          }
+          setEditing(null);
+          setMessage('Saved');
+          setReload(reload + 1);
+        } catch (err) {
+          setError(err.message);
+        }
+      }
+      async function removeProduct(product) {
+        if (!confirm(`Remove "${product.name}"? It will no longer show in lists or be orderable.`)) return;
+        setError('');
+        setMessage('');
+        try {
+          await api(`/products/${product._id}`, { method: 'DELETE' });
+          setMessage(`Removed ${product.name}`);
+          setReload(reload + 1);
+        } catch (err) {
+          setError(err.message);
+        }
+      }
 
   // The table has one row per size, so flatten products into rows
   const rows = products.flatMap((product) =>
@@ -69,6 +138,45 @@ export default function ProductsPage() {
         />
 
         {error && <div className="alert">{error}</div>}
+        {message && <div className="success">{message}</div>}
+
+{editing && (
+  <form className="edit-panel" onSubmit={saveEdit}>
+    <strong>Edit {editing.name}</strong>
+    <label>Product name (applies to all sizes of this product)</label>
+    <input {...field('productName')} required />
+    <div className="edit-grid">
+      <div>
+        <label>SKU</label>
+        <input {...field('sku')} required />
+      </div>
+      <div>
+        <label>Size</label>
+        <input type="number" min="0" step="any" {...field('size')} required />
+      </div>
+      <div>
+        <label>Unit</label>
+        <select {...field('unit')}>
+          {UNITS.map((u) => (
+            <option key={u} value={u}>{u}</option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label>Price per unit (₹)</label>
+        <input type="number" min="0" step="0.01" {...field('price')} required />
+      </div>
+      <div>
+        <label>Low-stock level</label>
+        <input type="number" min="0" step="1" {...field('lowStockLevel')} required />
+      </div>
+    </div>
+    <button className="btn">Save</button>
+    <button type="button" className="btn-light" onClick={() => setEditing(null)}>Cancel</button>
+    <p className="muted small">To change the stock quantity, use the Stock page.</p>
+  </form>
+)}
+        
 
         <table className="table">
           <thead>
@@ -78,6 +186,7 @@ export default function ProductsPage() {
               <th>Size</th>
               <th>Price (per unit)</th>
               <th>Stock</th>
+              {isAdmin && <th></th>}
             </tr>
           </thead>
           <tbody>
@@ -102,10 +211,36 @@ export default function ProductsPage() {
                 ) : (
                   <td colSpan={4} className="muted">No sizes added yet</td>
                 )}
+                                              {isAdmin && (
+                  <td>
+                    <div className="row-actions">
+                      {variant && (
+                        <button
+                          className="icon-btn"
+                          title="Edit"
+                          aria-label="Edit"
+                          onClick={() => startEdit(product, variant)}
+                        >
+                          <Pencil size={16} />
+                        </button>
+                      )}
+                      {first && (
+                        <button
+                          className="icon-btn danger"
+                          title="Remove product"
+                          aria-label="Remove product"
+                          onClick={() => removeProduct(product)}
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                )}
               </tr>
             ))}
             {!loading && rows.length === 0 && (
-              <tr><td colSpan={5} className="muted">No products found</td></tr>
+              <tr><td colSpan={isAdmin ? 6 : 5} className="muted">No products found</td></tr>
             )}
           </tbody>
         </table>

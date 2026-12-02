@@ -478,3 +478,30 @@ select:focus {
   font-weight: 700;
   margin-top: 4px;
 }
+
+.edit-panel {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 14px;
+  background: #f9fafb;
+}
+.edit-grid { display: grid; grid-template-columns: 1.2fr 0.7fr 0.8fr 1fr 1fr; gap: 10px; margin: 8px 0 12px; }
+.edit-panel .btn { margin: 0 8px 0 0; }
+.table .link-btn + .link-btn { margin-left: 12px; }
+
+.row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.icon-btn:hover { background: #f3f4f6; color: var(--text); }
+.icon-btn.danger:hover { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
