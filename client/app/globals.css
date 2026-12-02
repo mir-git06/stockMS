@@ -137,7 +137,7 @@ input:focus, select:focus { outline: 2px solid var(--primary); border-color: tra
 .section-title { margin: 20px 0 0; font-size: 15px; }
 .size-row {
   display: grid;
-  grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr auto;
+  grid-template-columns: 1.2fr 0.7fr 0.8fr 1fr 0.8fr 1fr auto;
   gap: 10px;
   align-items: end;
   margin-bottom: 8px;

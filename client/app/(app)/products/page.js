@@ -76,7 +76,7 @@ export default function ProductsPage() {
               <th>Product</th>
               <th>SKU</th>
               <th>Size</th>
-              <th>Unit Price</th>
+              <th>Price (per unit)</th>
               <th>Stock</th>
             </tr>
           </thead>
@@ -87,7 +87,7 @@ export default function ProductsPage() {
                 {variant ? (
                   <>
                     <td>{variant.sku}</td>
-                    <td>{variant.unit}</td>
+                    <td>{variant.size} {variant.unit}</td>
                     <td>{formatMoney(variant.price)}</td>
                     <td>
                       {variant.stock === 0 ? (

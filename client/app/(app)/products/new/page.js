@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 
-const emptySize = { sku: '', unit: '', price: '', stock: '', lowStockLevel: '' };
+const UNITS = ['ml', 'l', 'g', 'kg', 'piece', 'pack'];
+
+const emptySize = { sku: '', size: '', unit: 'ml', price: '', stock: '', lowStockLevel: '' };
 
 export default function NewProductPage() {
   const router = useRouter();
@@ -33,6 +35,7 @@ export default function NewProductPage() {
           name,
           variants: sizes.map((s) => ({
             sku: s.sku,
+            size: Number(s.size),
             unit: s.unit,
             price: Math.round(Number(s.price) * 100), // rupees typed by the user -> paise for the API
             stock: Number(s.stock || 0),
@@ -71,8 +74,16 @@ export default function NewProductPage() {
               <input value={size.sku} onChange={(e) => updateSize(i, 'sku', e.target.value)} required />
             </div>
             <div>
-              <label>Size / unit</label>
-              <input value={size.unit} onChange={(e) => updateSize(i, 'unit', e.target.value)} placeholder="5ml" required />
+              <label>Size</label>
+              <input type="number" min="0" step="any" value={size.size} onChange={(e) => updateSize(i, 'size', e.target.value)} placeholder="5" required />
+            </div>
+            <div>
+              <label>Unit</label>
+              <select value={size.unit} onChange={(e) => updateSize(i, 'unit', e.target.value)}>
+                {UNITS.map((u) => (
+                  <option key={u} value={u}>{u}</option>
+                ))}
+              </select>
             </div>
             <div>
               <label>Price (₹)</label>
