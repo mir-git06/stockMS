@@ -6,7 +6,6 @@ import { createOrderSchema } from '../validators/order.validators.js';
 
 const router = Router();
 
-// Any logged-in user (admin or staff) can place orders
 router.use(authenticate);
 
 router.post('/', validate(createOrderSchema), createOrder);

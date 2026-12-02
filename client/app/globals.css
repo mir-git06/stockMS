@@ -367,7 +367,6 @@ select:focus {
 }
 .stats .card+.card { margin-top: 0; }
 
-/* The summary cards sit side by side, so they must not get the stacking margin */
 .stats .card+.card {
   margin-top: 0;
 }

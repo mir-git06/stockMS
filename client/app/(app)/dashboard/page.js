@@ -9,7 +9,6 @@ export default function DashboardPage() {
     const [error, setError] = useState('');
 
     useEffect(() => {
-        // Admins get everything. Staff get only their own sales (the server decides).
         api('/dashboard')
             .then(setData)
             .catch((err) => setError(err.message));
@@ -18,7 +17,6 @@ export default function DashboardPage() {
     if (error) return <div className="alert">{error}</div>;
     if (!data) return <p className="muted">Loading...</p>;
 
-    // Only admins receive low-stock data
     const isAdminView = Boolean(data.lowStock);
 
     const totalOrders = data.last7Days.reduce((sum, day) => sum + day.orders, 0);

@@ -6,7 +6,6 @@ import { createStaffSchema } from '../validators/user.validators.js';
 
 const router = Router();
 
-// Every route here is admin-only
 router.use(authenticate, authorize('admin'));
 
 router.get('/', listStaff);

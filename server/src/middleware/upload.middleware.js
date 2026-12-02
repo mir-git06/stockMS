@@ -4,11 +4,9 @@ import path from 'node:path';
 import multer from 'multer';
 import { ApiError } from '../utils/ApiError.js';
 
-// Uploaded images are saved in server/uploads (created if it does not exist)
 export const UPLOAD_DIR = path.resolve(import.meta.dirname, '../../uploads');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
-// The only image types accepted, and the file extension we give each one
 const TYPES = {
   'image/jpeg': '.jpg',
   'image/png': '.png',
@@ -17,11 +15,9 @@ const TYPES = {
 
 const storage = multer.diskStorage({
   destination: UPLOAD_DIR,
-  // A random name with an extension we choose. The name sent by the browser is never used.
   filename: (req, file, cb) => cb(null, `${crypto.randomUUID()}${TYPES[file.mimetype]}`),
 });
 
-// Accepts one file in the form field "image": JPEG, PNG or WebP, up to 2 MB
 export const imageUpload = multer({
   storage,
   limits: { fileSize: 2 * 1024 * 1024, files: 1 },
@@ -50,7 +46,7 @@ export const checkImageContent = async (req, res, next) => {
   const isWebp = head.subarray(0, 4).toString('ascii') === 'RIFF' && head.subarray(8, 12).toString('ascii') === 'WEBP';
 
   if (!isJpeg && !isPng && !isWebp) {
-    await fs.promises.unlink(req.file.path); // do not keep a file that is not an image
+    await fs.promises.unlink(req.file.path);
     throw new ApiError(400, 'The file is not a valid image');
   }
   next();

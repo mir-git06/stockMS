@@ -17,7 +17,6 @@ export default function RemovedProductsPage() {
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
-    // Admin only: staff are sent back to Products
     const user = JSON.parse(localStorage.getItem('user'));
     if (user.role !== 'admin') router.replace('/products');
   }, [router]);

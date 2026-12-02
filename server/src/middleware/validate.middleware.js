@@ -14,7 +14,6 @@ export const validate = (schema) => (req, res, next) => {
   next();
 };
 
-// Rejects malformed ids in the URL (e.g. /products/abc) with a clear 400
 export const validateId = (...params) => (req, res, next) => {
     for (const param of params) {
       if (!/^[0-9a-fA-F]{24}$/.test(req.params[param])) {

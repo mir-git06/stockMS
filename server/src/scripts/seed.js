@@ -44,7 +44,6 @@ const products = [
 const seed = async() =>{
     try{
         await connectDB(env.mongoUri);
-        // For Users
         for(const {password, ...data} of users){
             if(await User.exists({email: data.email})){
                 console.log(`Skipped (already exists): ${data.email}`);

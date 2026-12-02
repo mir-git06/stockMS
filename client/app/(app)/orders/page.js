@@ -15,7 +15,7 @@ export default function OrdersPage() {
   const [message, setMessage] = useState('');
   const [reload, setReload] = useState(0);
 
-  const [openId, setOpenId] = useState(null); // which order is expanded
+  const [openId, setOpenId] = useState(null);
   useEffect(() => {
     async function load() {
       setLoading(true);
@@ -41,7 +41,7 @@ export default function OrdersPage() {
       setMessage('Order cancelled and stock restored');
       setReload(reload + 1);
     } catch (err) {
-      setError(err.message); // e.g. "Staff can only cancel orders within 24 hours"
+      setError(err.message);
     }
   }
 
@@ -72,7 +72,6 @@ export default function OrdersPage() {
           <tbody>
             {orders.map((order) => (
               <Fragment key={order._id}>
-                {/* Click the row to open or close its details */}
                 <tr
                   className="clickable"
                   onClick={() => setOpenId(openId === order._id ? null : order._id)}

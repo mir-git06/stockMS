@@ -32,9 +32,7 @@ const orderSchema = new mongoose.Schema(
         message: 'An order needs at least one item',
       },
     },
-    // total charged, in paise, calculated by the server
     totalAmount: { type: Number, required: true, min: 0, validate: wholeNumber },
-    // how the customer paid
     paymentMethod: { type: String, enum: ['cash', 'upi', 'card'], required: true },
     status: { type: String, enum: ['placed', 'cancelled'], default: 'placed' },
     cancelledAt: Date,
@@ -43,9 +41,7 @@ const orderSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Staff list their own orders, newest first
 orderSchema.index({ createdBy: 1, createdAt: -1 });
-// Dashboard: orders per day, filtered by status
 orderSchema.index({ status: 1, createdAt: -1 });
 
 export const Order = mongoose.model('Order', orderSchema);

@@ -11,12 +11,10 @@ export default function StockPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
-    const [amounts, setAmounts] = useState({}); // what the admin typed, per size: { variantId: '25' }
-    const [reload, setReload] = useState(0); // bump this number to load the list again
+    const [amounts, setAmounts] = useState({});
+    const [reload, setReload] = useState(0);
 
 
-    // Only admins can add stock. The layout renders this page only in the browser after login,
-    // so the saved user can be read right when the state is created.
     const [isAdmin] = useState(() => JSON.parse(localStorage.getItem('user') || '{}').role === 'admin');
 
 
@@ -54,7 +52,6 @@ export default function StockPage() {
         }
     }
 
-    // One row per size
     const rows = products.flatMap((product) => product.variants.map((variant) => ({ product, variant })));
 
     return (

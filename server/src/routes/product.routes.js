@@ -27,7 +27,6 @@ router.patch('/:id/variants/:variantId', authorize('admin'), validateId('id', 'v
 
 router.patch('/:id/restore', authorize('admin'), validateId('id'), restoreProduct);
 
-// Photo upload. Role and id are checked first, so nothing is saved for a rejected request.
 router.post('/:id/image', authorize('admin'), validateId('id'), imageUpload, checkImageContent, setProductImage);
 
 export default router;

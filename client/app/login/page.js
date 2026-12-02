@@ -12,15 +12,14 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e) {
-    e.preventDefault(); // stop the browser from reloading the page
+    e.preventDefault();
     setError('');
     setLoading(true);
     try {
       const data = await api('/auth/login', { method: 'POST', body: { email, password } });
-      // Keep the token for api.js, and the user so the UI knows the role
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
-      router.push('/dashboard'); // go to the dashboard after login
+      router.push('/dashboard');
     } catch (err) {
       setError(err.message);
     } finally {

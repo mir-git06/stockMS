@@ -16,17 +16,13 @@ export default function ProductsPage() {
     const [totalPages, setTotalPages] = useState(1);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
-    // Admin buttons are shown only to admins. The layout renders this page only in the browser
-    // after login, so the saved user can be read right when the state is created.
     const [isAdmin] = useState(() => JSON.parse(localStorage.getItem('user') || '{}').role === 'admin');
     const [reload, setReload] = useState(0);
     const [message, setMessage] = useState('');
-    const [editing, setEditing] = useState(null); // the size being edited, or null
+    const [editing, setEditing] = useState(null);
 
 
-    // Reload whenever the search text or the page changes
     useEffect(() => {
-        // Wait 300ms after the last keystroke, so we don't call the API on every letter
         const timer = setTimeout(async () => {
             setLoading(true);
             setError('');
@@ -41,9 +37,8 @@ export default function ProductsPage() {
             }
         }, 300);
 
-        return () => clearTimeout(timer); // cancel the previous timer if the user keeps typing
+        return () => clearTimeout(timer);
     }, [search, page, reload]);
-    // Shortcut: gives an input its value and its change handler for one field of the edit form
     const field = (name) => ({
         value: editing[name],
         onChange: (e) => setEditing({ ...editing, [name]: e.target.value }),
@@ -59,11 +54,11 @@ export default function ProductsPage() {
             sku: variant.sku,
             size: variant.size,
             unit: variant.unit,
-            price: variant.price / 100, // paise -> rupees for the form
+            price: variant.price / 100,
             lowStockLevel: variant.lowStockLevel,
             productName: product.name,
             originalName: product.name,
-            newImage: null, // a new photo chosen in the form (optional)
+            newImage: null,
         });
     }
 
@@ -88,7 +83,6 @@ export default function ProductsPage() {
         e.preventDefault();
         setError('');
         try {
-            // 1. Save the size details
             await api(`/products/${editing.productId}/variants/${editing.variantId}`, {
                 method: 'PATCH',
                 body: {
@@ -99,14 +93,12 @@ export default function ProductsPage() {
                     lowStockLevel: Number(editing.lowStockLevel),
                 },
             });
-            // 2. Rename the product only if the name was changed
             if (editing.productName.trim() !== editing.originalName) {
                 await api(`/products/${editing.productId}`, {
                     method: 'PATCH',
                     body: { name: editing.productName },
                 });
             }
-            // 3. Replace the photo only if a new one was chosen
             if (editing.newImage) {
                 const form = new FormData();
                 form.append('image', editing.newImage);
@@ -132,7 +124,6 @@ export default function ProductsPage() {
         }
     }
 
-    // The table has one row per size, so flatten products into rows
     const rows = products.flatMap((product) =>
         product.variants.length
             ? product.variants.map((variant, i) => ({ product, variant, first: i === 0 }))
@@ -156,7 +147,7 @@ export default function ProductsPage() {
                     value={search}
                     onChange={(e) => {
                         setSearch(e.target.value);
-                        setPage(1); // a new search always starts from page 1
+                        setPage(1);
                     }}
                 />
 

@@ -6,17 +6,15 @@ import { usePathname, useRouter } from 'next/navigation';
 
 export default function AppLayout({ children }) {
   const router = useRouter();
-  const pathname = usePathname(); // current URL, used to highlight the active link
+  const pathname = usePathname();
   const [user, setUser] = useState(null);
 
-  // Runs once on load: no token means not logged in, so go to /login
   useEffect(() => {
     const saved = localStorage.getItem('user');
     if (!localStorage.getItem('token') || !saved) {
       router.replace('/login');
       return;
     }
-    // localStorage exists only in the browser, so the saved user is read here, after the first render
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setUser(JSON.parse(saved));
   }, [router]);
@@ -26,9 +24,8 @@ export default function AppLayout({ children }) {
     router.replace('/login');
   }
 
-  if (!user) return null; // render nothing until we know who the user is
+  if (!user) return null;
 
-  // Only admins see the Dashboard link
  
  
   const links = [
@@ -38,7 +35,6 @@ export default function AppLayout({ children }) {
     { href: '/stock', label: 'Stock' }
   ];
   if (user.role === 'admin') {
-    // links.push({ href: '/stock', label: 'Stock' });
    
     links.push({ href: '/removed', label: 'Removed products' });
     links.push({ href: '/staff', label: 'Staff' });

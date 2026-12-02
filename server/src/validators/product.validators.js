@@ -12,7 +12,6 @@ const variantBase = z.object({
   lowStockLevel: z.number().int().min(0),
 });
 
-// Defaults apply only when a variant is created, never on updates
 const newVariant = variantBase.extend({
   stock: z.number().int().min(0).default(0),
   lowStockLevel: z.number().int().min(0).default(10),
@@ -33,7 +32,6 @@ export const updateProductSchema = z.object({ name: nameField });
 
 export const addVariantSchema = newVariant;
 
-// Details of a size can be edited. Stock is not editable here: use the add-stock route.
 export const updateVariantSchema = variantBase
   .omit({ stock: true })
   .partial()
@@ -42,7 +40,6 @@ export const updateVariantSchema = variantBase
   });
 
   
-// Stock can only be added here (1 or more). Orders are what reduce stock.
 export const addStockSchema = z.object({
   quantity: z.number().int().min(1, 'Quantity must be at least 1').max(1000000),
 });

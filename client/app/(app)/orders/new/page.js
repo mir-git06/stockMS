@@ -12,21 +12,18 @@ export default function NewOrderPage() {
   const [paymentMethod, setPaymentMethod] = useState('cash');
 
   const [search, setSearch] = useState('');
-  const [results, setResults] = useState([]); // matching sizes shown in the dropdown
+  const [results, setResults] = useState([]);
   const [showList, setShowList] = useState(false);
 
   const [cart, setCart] = useState([]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  // While typing, ask the server for matching products (debounced). Nothing is searched for empty text.
   useEffect(() => {
-    // Nothing to search for (the dropdown is hidden while the box is empty)
     if (!search.trim()) return;
     const timer = setTimeout(async () => {
       try {
         const data = await api(`/products?limit=8&search=${encodeURIComponent(search.trim())}`);
-        // One dropdown option per size, because a size is what gets ordered
         setResults(data.products.flatMap((product) => product.variants.map((variant) => ({ product, variant }))));
       } catch (err) {
         setError(err.message);
@@ -35,7 +32,6 @@ export default function NewOrderPage() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  // Selecting an option puts it in the order and clears the search box
   function selectItem(product, variant) {
     setSearch('');
     setResults([]);
@@ -68,14 +64,12 @@ export default function NewOrderPage() {
     setCart(cart.filter((line) => line.variantId !== variantId));
   }
 
-    // Returns a message if this line's quantity is not allowed, or '' if it is fine
     function quantityError(line) {
         if (!Number.isInteger(line.quantity) || line.quantity < 1) return 'Enter a whole number, 1 or more';
         if (line.quantity > line.stock) return `Only ${line.stock} in stock`;
         return '';
       }
 
-  // Shown for information. The server calculates the real total from its own prices.
   const total = cart.reduce((sum, line) => sum + line.price * line.quantity, 0);
   const quantitiesValid = cart.every((line) => quantityError(line) === '');
   const customerValid = customerName.trim() !== '' && /^\d{10}$/.test(customerPhone.trim());
@@ -100,7 +94,7 @@ export default function NewOrderPage() {
       });
       router.push('/orders');
     } catch (err) {
-      setError(err.message); // e.g. "Not enough stock, or an item is unavailable"
+      setError(err.message);
     } finally {
       setSaving(false);
     }
@@ -140,7 +134,6 @@ export default function NewOrderPage() {
       <div className="card">
         <h3 className="section-title">2. Products</h3>
 
-        {/* The search box with its dropdown */}
         <div className="combo">
           <input
             placeholder="Type a product name or SKU..."
@@ -150,7 +143,7 @@ export default function NewOrderPage() {
               setShowList(true);
             }}
             onFocus={() => setShowList(true)}
-            onBlur={() => setTimeout(() => setShowList(false), 150)} // small delay so a click on an option still registers
+            onBlur={() => setTimeout(() => setShowList(false), 150)}
           />
           {showList && search.trim() && (
             <div className="combo-list">

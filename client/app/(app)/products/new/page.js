@@ -14,9 +14,8 @@ export default function NewProductPage() {
   const [sizes, setSizes] = useState([{ ...emptySize }]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-  const [image, setImage] = useState(null); // the optional product photo
+  const [image, setImage] = useState(null);
 
-  // Change one field of one size row
   function updateSize(index, field, value) {
     setSizes(sizes.map((s, i) => (i === index ? { ...s, [field]: value } : s)));
   }
@@ -25,7 +24,6 @@ export default function NewProductPage() {
     setSizes(sizes.filter((_, i) => i !== index));
   }
 
-  // The photo is optional. Type and size are checked here for a quick message (the server checks again).
   function handleImageChange(e) {
     const file = e.target.files[0];
     setError('');
@@ -34,7 +32,7 @@ export default function NewProductPage() {
 
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
       setError('Photo must be a JPEG, PNG or WebP image');
-      e.target.value = ''; // clear the chosen file
+      e.target.value = '';
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
@@ -58,21 +56,19 @@ export default function NewProductPage() {
             sku: s.sku,
             size: Number(s.size),
             unit: s.unit,
-            price: Math.round(Number(s.price) * 100), // rupees typed by the user -> paise for the API
+            price: Math.round(Number(s.price) * 100),
             stock: Number(s.stock || 0),
             lowStockLevel: Number(s.lowStockLevel || 10),
           })),
         },
       });
 
-      // The photo is optional: upload it only if one was chosen, now that the product exists
       if (image) {
         const form = new FormData();
         form.append('image', image);
         try {
           await api(`/products/${data.product._id}/image`, { method: 'POST', body: form });
         } catch (err) {
-          // The product is already saved. Do not stay on this form, saving again would create a duplicate.
           alert(`The product was saved, but the photo could not be uploaded: ${err.message}`);
         }
       }

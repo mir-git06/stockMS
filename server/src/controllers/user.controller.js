@@ -14,7 +14,6 @@ export const createStaff = async (req, res) => {
 };
 
 export const listStaff = async (req, res) => {
-  // passwordHash is never returned: it is select:false in the model
   const users = await User.find({ role: 'staff' }).sort({ createdAt: -1 });
   res.json({ users });
 };

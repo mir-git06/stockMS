@@ -16,7 +16,6 @@ export default function StaffPage() {
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
-    // Admin only: anyone else is sent back to Products
     const user = JSON.parse(localStorage.getItem('user'));
     if (user.role !== 'admin') router.replace('/products');
   }, [router]);
@@ -40,7 +39,7 @@ export default function StaffPage() {
       setPassword('');
       setReload(reload + 1);
     } catch (err) {
-      setError(err.message); // e.g. "This email is already in use"
+      setError(err.message);
     } finally {
       setSaving(false);
     }

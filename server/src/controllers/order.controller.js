@@ -42,7 +42,7 @@ export const createOrder = async (req, res) => {
           name: product.name,
           sku: variant.sku,
           unit: `${variant.size} ${variant.unit}`,
-          unitPrice: variant.price, // snapshot of the price charged
+          unitPrice: variant.price,
           quantity,
         });
         totalAmount += variant.price * quantity;
@@ -56,7 +56,6 @@ export const createOrder = async (req, res) => {
 
     res.status(201).json({ order });
   } finally {
-    // Always release the session, whether the order succeeded or failed
     await session.endSession();
   }
 };
@@ -66,7 +65,6 @@ export const listOrders = async (req, res) => {
     const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
   
-    // Admin sees every order. Staff see only the ones they created.
     const filter = req.user.role === 'admin' ? {} : { createdBy: req.user._id };
   
     const [orders, total] = await Promise.all([
@@ -91,7 +89,7 @@ export const listOrders = async (req, res) => {
   };
 
 
-  const CANCEL_WINDOW_MS = 24 * 60 * 60 * 1000; // staff can cancel within 24 hours
+  const CANCEL_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 
   export const cancelOrder = async (req, res) => {
@@ -100,7 +98,6 @@ export const listOrders = async (req, res) => {
       let order;
   
       await session.withTransaction(async () => {
-        // Staff may only cancel their own orders
         const filter = { _id: req.params.id, status: 'placed' };
         if (req.user.role !== 'admin') filter.createdBy = req.user._id;
   
@@ -114,13 +111,11 @@ export const listOrders = async (req, res) => {
   
         if (!order) throw new ApiError(404, 'Order not found or already cancelled');
   
-        // Staff have a 24-hour window. Throwing rolls the status change back.
         const age = Date.now() - order.createdAt.getTime();
         if (req.user.role !== 'admin' && age > CANCEL_WINDOW_MS) {
           throw new ApiError(403, 'Staff can only cancel orders within 24 hours');
         }
   
-        // Put the stock back on each variant that was sold
         for (const item of order.items) {
           await Product.updateOne(
             { _id: item.product, 'variants._id': item.variantId },

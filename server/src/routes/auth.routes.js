@@ -8,7 +8,6 @@ import { authenticate } from '../middleware/auth.middleware.js';
 import rateLimit from 'express-rate-limit';
 
 const router = Router();
-// At most 10 login attempts per 15 minutes from one IP address
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 10,
