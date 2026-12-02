@@ -158,3 +158,23 @@ input:focus, select:focus { outline: 2px solid var(--primary); border-color: tra
 .add-stock { display: flex; gap: 6px; }
 .add-stock input { width: 80px; }
 .add-stock .btn-light { margin-top: 0; }
+
+
+.small { font-size: 12px; margin: 2px 0 0; }
+.table .link-btn { font-size: 14px; }
+
+
+.clickable { cursor: pointer; }
+.clickable:hover td { background: #f9fafb; }
+.detail-row td { background: #f9fafb; padding: 12px 16px; }
+.table.inner { background: #fff; margin-bottom: 10px; }
+.detail-meta { font-size: 14px; margin: 10px 0; display: grid; gap: 4px; }
+.btn-danger {
+  padding: 6px 12px;
+  background: #fff;
+  color: var(--danger);
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn-danger:hover { background: #fef2f2; }
