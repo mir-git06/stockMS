@@ -86,5 +86,5 @@ I used **Claude Code** for rapid development and planning: breaking down the bri
 1. **Flat product model.** It proposed one SKU, price and stock per product, with separate products per size ("Shampoo 5ml", "Shampoo 10ml"). I changed it so a product holds a list of variants, because a store enters the name once and adds sizes under it.
 2. **Too strict.** It required at least one variant per product. I removed the rule so a product can be added first and its sizes later.
 3. **Size as free text.** It stored size as a string like `"5ml"`, so "ml", "ML" and "millilitre" could all appear. I replaced it with a numeric size plus a unit from a fixed list.
-4. **Photo missing on edit.** It added photo upload only when creating a product. I noticed there was no way to change a photo, and added a "Replace photo" input to the edit form.
+
 
