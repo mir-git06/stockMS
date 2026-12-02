@@ -232,3 +232,6 @@ input:focus, select:focus { outline: 2px solid var(--primary); border-color: tra
   font-size: 14px;
 }
 .logout-btn:hover { background: #1f2937; color: #fff; }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+.stat-value { font-size: 26px; font-weight: 700; margin-top: 4px; }
