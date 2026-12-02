@@ -20,7 +20,7 @@ export default function LoginPage() {
       // Keep the token for api.js, and the user so the UI knows the role
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
-      router.push('/products');
+      router.push('/dashboard'); // go to the dashboard after login
     } catch (err) {
       setError(err.message);
     } finally {

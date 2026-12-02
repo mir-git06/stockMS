@@ -27,15 +27,19 @@ export default function AppLayout({ children }) {
   if (!user) return null; // render nothing until we know who the user is
 
   // Only admins see the Dashboard link
+ 
+ 
   const links = [
+   { href: '/dashboard', label: 'Dashboard' },
     { href: '/products', label: 'Products' },
     { href: '/orders', label: 'Orders' },
     { href: '/stock', label: 'Stock' }
   ];
   if (user.role === 'admin') {
     // links.push({ href: '/stock', label: 'Stock' });
-    links.push({ href: '/dashboard', label: 'Dashboard' });
+   
     links.push({ href: '/removed', label: 'Removed products' });
+    links.push({ href: '/staff', label: 'Staff' });
   }
 
   return (

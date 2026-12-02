@@ -1,30 +1,25 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 
 export default function DashboardPage() {
-  const router = useRouter();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    // The dashboard is admin-only: staff are sent back to Products
-    const user = JSON.parse(localStorage.getItem('user'));
-    if (user.role !== 'admin') {
-      router.replace('/products');
-      return;
-    }
-
+    // Admins get everything. Staff get only their own sales (the server decides).
     api('/dashboard')
       .then(setData)
       .catch((err) => setError(err.message));
-  }, [router]);
+  }, []);
 
   if (error) return <div className="alert">{error}</div>;
   if (!data) return <p className="muted">Loading...</p>;
+
+  // Only admins receive low-stock data
+  const isAdminView = Boolean(data.lowStock);
 
   const totalOrders = data.last7Days.reduce((sum, day) => sum + day.orders, 0);
   const totalRevenue = data.last7Days.reduce((sum, day) => sum + day.revenue, 0);
@@ -34,7 +29,9 @@ export default function DashboardPage() {
       <div className="page-head">
         <div>
           <h1>Dashboard</h1>
-          <p className="muted">Low stock and the last 7 days of sales</p>
+          <p className="muted">
+            {isAdminView ? 'Low stock and the last 7 days of sales' : 'Your sales for the last 7 days'}
+          </p>
         </div>
       </div>
 
@@ -47,14 +44,16 @@ export default function DashboardPage() {
           <div className="muted">Revenue (7 days)</div>
           <div className="stat-value">{formatMoney(totalRevenue)}</div>
         </div>
-        <div className="card stat">
-          <div className="muted">Low-stock sizes</div>
-          <div className="stat-value">{data.lowStock.length}</div>
-        </div>
+        {isAdminView && (
+          <div className="card stat">
+            <div className="muted">Low-stock sizes</div>
+            <div className="stat-value">{data.lowStock.length}</div>
+          </div>
+        )}
       </div>
 
       <div className="card">
-        <h3 className="section-title">Last 7 days</h3>
+        <h3 className="section-title">{isAdminView ? 'Last 7 days' : 'Your last 7 days'}</h3>
         <table className="table">
           <thead>
             <tr>
@@ -75,36 +74,38 @@ export default function DashboardPage() {
         </table>
       </div>
 
-      <div className="card">
-        <h3 className="section-title">Low stock</h3>
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>SKU</th>
-              <th>Size</th>
-              <th>In stock</th>
-              <th>Low-stock level</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.lowStock.map((item) => (
-              <tr key={item.sku}>
-                <td className="strong">{item.name}</td>
-                <td>{item.sku}</td>
-                <td>{item.size} {item.unit}</td>
-                <td>
-                  <span className={item.stock === 0 ? 'badge red' : 'badge amber'}>{item.stock}</span>
-                </td>
-                <td>{item.lowStockLevel}</td>
+      {isAdminView && (
+        <div className="card">
+          <h3 className="section-title">Low stock</h3>
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>SKU</th>
+                <th>Size</th>
+                <th>In stock</th>
+                <th>Low-stock level</th>
               </tr>
-            ))}
-            {data.lowStock.length === 0 && (
-              <tr><td colSpan={5} className="muted">Nothing is low on stock</td></tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {data.lowStock.map((item) => (
+                <tr key={item.sku}>
+                  <td className="strong">{item.name}</td>
+                  <td>{item.sku}</td>
+                  <td>{item.size} {item.unit}</td>
+                  <td>
+                    <span className={item.stock === 0 ? 'badge red' : 'badge amber'}>{item.stock}</span>
+                  </td>
+                  <td>{item.lowStockLevel}</td>
+                </tr>
+              ))}
+              {data.lowStock.length === 0 && (
+                <tr><td colSpan={5} className="muted">Nothing is low on stock</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

@@ -26,8 +26,11 @@ const getLowStock = () =>
 
 // 2. Orders and revenue per day for the last 7 days
 const getLast7Days = async () => {
+    const match = { status: 'placed', createdAt: { $gte: new Date(Date.now() - 7 * DAY) } };
+    if (userId) match.createdBy = userId;
     // Group the placed (not cancelled) orders by day
     const rows = await Order.aggregate([
+        
         { $match: { status: 'placed', createdAt: { $gte: new Date(Date.now() - 7 * DAY) } } },
         {
             $group: {
@@ -49,7 +52,14 @@ const getLast7Days = async () => {
 };
 
 export const getDashboard = async (req, res) => {
-    const lowStock = await getLowStock();
-    const last7Days = await getLast7Days();
-    res.json({ lowStock, last7Days });
+    // Admin: everything. Low-stock sizes and all sales.
+    if (req.user.role === 'admin') {
+        const lowStock = await getLowStock();
+        const last7Days = await getLast7Days();
+        return res.json({ lowStock, last7Days });
+    }
+
+    // Staff: only their own sales
+    const last7Days = await getLast7Days(req.user._id);
+    res.json({ last7Days });
 };

@@ -11,6 +11,8 @@ import productRoutes from './routes/product.routes.js';
 import orderRoutes from './routes/order.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
 
+import userRoutes from './routes/user.routes.js';
+
 export const app = express();
 app.use(helmet());
 app.use(cors({ origin: env.clientUrl }));
@@ -25,5 +27,6 @@ app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/users', userRoutes);
 app.use(notFound);
 app.use(errorHandler);

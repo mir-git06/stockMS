@@ -5,6 +5,6 @@ import { authenticate, authorize } from '../middleware/auth.middleware.js';
 const router = Router();
 
 // The dashboard is for admins only
-router.get('/', authenticate, authorize('admin'), getDashboard);
+router.get('/', authenticate, getDashboard);
 
 export default router;
